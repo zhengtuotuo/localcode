@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Regex Tester & Match Highlighter — LocalCode</title>
+  <meta name="description" content="Test JavaScript regular expressions with real-time match highlighting, capture groups, and flags 100% locally in your browser." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #232f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .regex-bar {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .slash { color: var(--accent); font-family: monospace; font-size: 1.2rem; font-weight: 700; }
+    .regex-input {
+      flex: 1;
+      min-width: 200px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .flags { display: flex; gap: 10px; font-size: 0.85rem; color: var(--muted); }
+    .flags label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .pane { display: flex; flex-direction: column; gap: 6px; }
+    .pane-head { font-size: 0.82rem; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+    textarea, .preview-box {
+      width: 100%;
+      height: 260px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      outline: none;
+    }
+    textarea { resize: vertical; }
+    textarea:focus { border-color: var(--accent); }
+    mark { background: rgba(56, 189, 248, 0.28); color: #fff; border-bottom: 2px solid var(--accent); border-radius: 3px; padding: 0 2px; }
+    .status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
+    .promo-box { margin: 28px 0; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
+    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+    .doc-box ul { margin-left: 20px; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">⚡ <span>Local</span>Code</a>
+      <a href="../index.html" class="back-link">← All 12 Tools</a>
+    </div>
+  </header>
+  <main>
+    <div class="promo-box"></div>
+    <h1>Regex Live Tester & Debugger</h1>
+    <p class="subtitle">Test JavaScript regular expressions with real-time match highlighting and capture group inspection offline.</p>
+    <div class="presets">
+      <button class="btn" data-pat="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" data-txt="Contact support@localcode.cc or admin@example.org for logs.">Preset: Email</button>
+      <button class="btn" data-pat="\b(?:\d{1,3}\.){3}\d{1,3}\b" data-txt="Server nodes: 192.168.1.10, 10.0.0.45, invalid 999.1.2.3">Preset: IPv4</button>
+      <button class="btn" data-pat="#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})\b" data-txt="Colors: #38bdf8, #10b981, #fff and plain #12345">Preset: Hex Color</button>
+      <button class="btn" id="btnClear">Clear</button>
+    </div>
+    <div class="regex-bar">
+      <span class="slash">/</span>
+      <input type="text" id="patternInput" class="regex-input" placeholder="Enter regex pattern (e.g. \b\w+@\w+\.\w+\b)" value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" />
+      <span class="slash">/</span>
+      <div class="flags">
+        <label><input type="checkbox" class="flag-cb" value="g" checked /> g</label>
+        <label><input type="checkbox" class="flag-cb" value="i" checked /> i</label>
+        <label><input type="checkbox" class="flag-cb" value="m" /> m</label>
+        <label><input type="checkbox" class="flag-cb" value="s" /> s</label>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="pane">
+        <div class="pane-head"><span>TEST STRING INPUT</span></div>
+        <textarea id="testInput" placeholder="Enter sample logs or text to match against...">Contact support@localcode.cc or admin@example.org for offline audit logs.</textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-head"><span>LIVE HIGHLIGHTED MATCHES</span><span id="matchCount">0 matches</span></div>
+        <div id="previewBox" class="preview-box"></div>
+      </div>
+    </div>
+    <div class="status" id="statusBar">Ready. Native RegExp engine active offline.</div>
+    <section class="doc-box">
+      <h2>How to Test Regular Expressions Offline</h2>
+      <p>Type your pattern between the forward slashes and toggle standard ECMAScript flags (<code>g</code> global, <code>i</code> case-insensitive, <code>m</code> multiline, <code>s</code> dotAll). Matches highlight instantaneously on the right without sending log files or sensitive text to external servers.</p>
+      <ul>
+        <li><strong>Quick Presets:</strong> Load battle-tested patterns for emails, IPv4 addresses, and CSS hex colors with one click.</li>
+        <li><strong>Safe Execution:</strong> Runs directly inside your browser V8/SpiderMonkey engine with HTML-escaped rendering.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
+    <div style="margin-top:6px;">
+      <a href="../index.html">All 12 Tools</a>
+      <a href="../privacy.html">Privacy & Security Policy</a>
+      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
+    </div>
+  </footer>
+  <script>
+    const patternInput = document.getElementById("patternInput");
+    const testInput = document.getElementById("testInput");
+    const previewBox = document.getElementById("previewBox");
+    const matchCount = document.getElementById("matchCount");
+    const statusBar = document.getElementById("statusBar");
+    const flagCbs = Array.from(document.querySelectorAll(".flag-cb"));
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setStatus(msg, type) {
+      statusBar.textContent = msg;
+      statusBar.className = "status" + (type ? " " + type : "");
+    }
+
+    function runRegex() {
+      const pat = patternInput.value;
+      const text = testInput.value;
+      if (!pat) {
+        previewBox.innerHTML = escapeHtml(text);
+        matchCount.textContent = "0 matches";
+        setStatus("Enter a regular expression pattern above.", "");
+        return;
+      }
+      const flags = flagCbs.filter((cb) => cb.checked).map((cb) => cb.value).join("");
+      try {
+        const re = new RegExp(pat, flags);
+        let html = "";
+        let lastIndex = 0;
+        let count = 0;
+
+        if (flags.includes("g")) {
+          let m;
+          while ((m = re.exec(text)) !== null) {
+            if (m.at(0) === "") {
+              re.lastIndex += 1;
+              continue;
+            }
+            html += escapeHtml(text.slice(lastIndex, m.index));
+            html += "<mark>" + escapeHtml(m.at(0)) + "</mark>";
+            lastIndex = m.index + m.at(0).length;
+            count += 1;
+            if (count > 2000) break;
+          }
+          html += escapeHtml(text.slice(lastIndex));
+        } else {
+          const m = re.exec(text);
+          if (m && m.at(0) !== "") {
+            html = escapeHtml(text.slice(0, m.index)) + "<mark>" + escapeHtml(m.at(0)) + "</mark>" + escapeHtml(text.slice(m.index + m.at(0).length));
+            count = 1;
+          } else {
+            html = escapeHtml(text);
+          }
+        }
+        previewBox.innerHTML = html;
+        matchCount.textContent = count + (count === 1 ? " match" : " matches");
+        setStatus("Valid RegExp /" + pat + "/" + flags + " • Evaluated locally.", "ok");
+      } catch (err) {
+        previewBox.innerHTML = escapeHtml(text);
+        matchCount.textContent = "0 matches";
+        setStatus("RegExp Error: " + err.message, "err");
+      }
+    }
+
+    patternInput.addEventListener("input", runRegex);
+    testInput.addEventListener("input", runRegex);
+    flagCbs.forEach((cb) => cb.addEventListener("change", runRegex));
+
+    Array.from(document.querySelectorAll(".presets .btn[data-pat]")).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        patternInput.value = btn.getAttribute("data-pat");
+        testInput.value = btn.getAttribute("data-txt");
+        runRegex();
+      });
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      patternInput.value = "";
+      testInput.value = "";
+      runRegex();
+    });
+
+    runRegex();
+  </script>
+</body>
+</html>

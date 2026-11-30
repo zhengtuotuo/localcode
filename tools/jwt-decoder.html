@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline JWT Token Decoder & Claims Inspector — LocalCode</title>
+  <meta name="description" content="Decode JSON Web Tokens (JWT) headers, payloads, and expiration timestamps 100% locally in your browser with zero network requests." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #232f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+    .pane { display: flex; flex-direction: column; gap: 8px; }
+    .pane-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+    textarea, pre {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    textarea { height: 340px; resize: vertical; word-break: break-all; }
+    textarea:focus { border-color: var(--accent); }
+    pre { min-height: 110px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
+    .promo-box { margin: 28px 0; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
+    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .doc-box h3 { font-size: 1rem; margin: 16px 0 6px; color: var(--accent); }
+    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+    .doc-box ul { margin-left: 20px; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">⚡ <span>Local</span>Code</a>
+      <a href="../index.html" class="back-link">← All 12 Tools</a>
+    </div>
+  </header>
+  <main>
+    <div class="promo-box"></div>
+    <h1>Offline JWT Token Decoder</h1>
+    <p class="subtitle">Inspect JSON Web Token headers, payload claims, and expiration times 100% locally in your browser.</p>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnSample">Load Sample JWT</button>
+      <button class="btn" id="btnClear">Clear</button>
+    </div>
+    <div class="layout">
+      <div class="pane">
+        <div class="pane-label"><span>ENCODED JWT (HEADER.PAYLOAD.SIGNATURE)</span></div>
+        <textarea id="jwtInput" placeholder="Paste your eyJ... JWT token here..."></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-label">
+          <span style="color:var(--purple);">HEADER (ALGORITHM & TOKEN TYPE)</span>
+          <button class="btn" id="btnCopyHeader" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+        </div>
+        <pre id="headerOut">{}</pre>
+        <div class="pane-label" style="margin-top:6px;">
+          <span style="color:var(--accent);">PAYLOAD (DATA & CLAIMS)</span>
+          <button class="btn" id="btnCopyPayload" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+        </div>
+        <pre id="payloadOut">{}</pre>
+        <div class="pane-label" style="margin-top:6px;"><span>DETECTED TIMESTAMPS (UTC)</span></div>
+        <pre id="timeOut" style="min-height:60px;color:var(--muted);">No iat/exp claims detected yet.</pre>
+      </div>
+    </div>
+    <div class="status" id="statusBar">Ready. Tokens are decoded locally using native UTF-8 Base64URL parsing.</div>
+    <section class="doc-box">
+      <h2>How Offline JWT Decoding Works</h2>
+      <p>A JSON Web Token (JWT) consists of three Base64URL-encoded segments separated by dots: <strong>Header</strong>, <strong>Payload</strong>, and <strong>Signature</strong>. Paste any bearer token on the left to inspect its decoded JSON claims and human-readable UTC timestamps immediately.</p>
+      <h3>Why Decode JWTs Offline?</h3>
+      <ul>
+        <li><strong>Prevent Session Hijacking:</strong> Active JWTs often grant live administrative access to APIs. Pasting them into server-logged web tools exposes your session credentials.</li>
+        <li><strong>Automatic Epoch Claim Translation:</strong> Automatically converts standard numeric claims like <code>iat</code> (Issued At), <code>exp</code> (Expiration Time), and <code>nbf</code> (Not Before) into readable UTC dates.</li>
+      </ul>
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does this tool verify cryptographic signatures?</strong> No. Signature verification requires your private HMAC secret or public RSA/ECDSA key, which you should never paste into any browser utility.</p>
+    </section>
+  </main>
+  <footer>
+    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
+    <div style="margin-top:6px;">
+      <a href="../index.html">All 12 Tools</a>
+      <a href="../privacy.html">Privacy & Security Policy</a>
+      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
+    </div>
+  </footer>
+  <script>
+    const jwtInput = document.getElementById("jwtInput");
+    const headerOut = document.getElementById("headerOut");
+    const payloadOut = document.getElementById("payloadOut");
+    const timeOut = document.getElementById("timeOut");
+    const statusEl = document.getElementById("statusBar");
+
+    function setStatus(msg, type) {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function decodeBase64Url(str) {
+      let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4 !== 0) base64 += "=";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function parseJwt() {
+      const token = jwtInput.value.trim();
+      if (!token) {
+        headerOut.textContent = "{}";
+        payloadOut.textContent = "{}";
+        timeOut.textContent = "No iat/exp claims detected yet.";
+        setStatus("Ready. Paste a JWT token to decode.", "");
+        return;
+      }
+      const parts = token.split(".");
+      if (parts.length < 2 || parts.length > 3) {
+        setStatus("Invalid JWT format: expected 3 dot-separated segments (header.payload.signature).", "err");
+        return;
+      }
+      try {
+        const headerObj = JSON.parse(decodeBase64Url(parts.at(0)));
+        const payloadObj = JSON.parse(decodeBase64Url(parts.at(1)));
+        headerOut.textContent = JSON.stringify(headerObj, null, 2);
+        payloadOut.textContent = JSON.stringify(payloadObj, null, 2);
+
+        const timeLines = Array.of();
+        const keys = Array.of("iat", "exp", "nbf");
+        keys.forEach((k) => {
+          if (typeof payloadObj[k] === "number") {
+            const d = new Date(payloadObj[k] * 1000).toUTCString();
+            timeLines.push(k.toUpperCase() + ": " + d);
+          }
+        });
+        timeOut.textContent = timeLines.length ? timeLines.join("\n") : "No standard numeric timestamps (iat/exp/nbf) found.";
+        setStatus("JWT decoded 100% locally in browser memory.", "ok");
+      } catch (e) {
+        setStatus("Decode error: malformed Base64URL or JSON segment.", "err");
+      }
+    }
+
+    jwtInput.addEventListener("input", parseJwt);
+
+    document.getElementById("btnSample").addEventListener("click", () => {
+      jwtInput.value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzkwODEyIiwibmFtZSI6IkxvY2FsRGV2IEF1ZGl0b3IiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTYwMDAwMDAsImV4cCI6MTc5NjA4NjQwMH0.offline_signature_demo_only";
+      parseJwt();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      jwtInput.value = "";
+      parseJwt();
+    });
+
+    document.getElementById("btnCopyHeader").addEventListener("click", () => {
+      navigator.clipboard.writeText(headerOut.textContent);
+      setStatus("Header JSON copied.", "ok");
+    });
+
+    document.getElementById("btnCopyPayload").addEventListener("click", () => {
+      navigator.clipboard.writeText(payloadOut.textContent);
+      setStatus("Payload JSON copied.", "ok");
+    });
+  </script>
+</body>
+</html>

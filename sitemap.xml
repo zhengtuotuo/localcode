@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url><loc>https://localcode.cc</loc><priority>1.0</priority></url>
+  <url><loc>https://localcode.cc/privacy.html</loc><priority>0.5</priority></url>
+  <url><loc>https://localcode.cc/tools/json-formatter.html</loc><priority>0.9</priority></url>
+  <url><loc>https://localcode.cc/tools/jwt-decoder.html</loc><priority>0.9</priority></url>
+  <url><loc>https://localcode.cc/tools/regex-tester.html</loc><priority>0.9</priority></url>
+  <url><loc>https://localcode.cc/tools/base64-codec.html</loc><priority>0.9</priority></url>
+  <url><loc>https://localcode.cc/tools/uuid-password.html</loc><priority>0.9</priority></url>
+  <url><loc>https://localcode.cc/tools/cron-parser.html</loc><priority>0.9</priority></url>
+  <url><loc>https://localcode.cc/tools/url-html-codec.html</loc><priority>0.8</priority></url>
+  <url><loc>https://localcode.cc/tools/hash-generator.html</loc><priority>0.8</priority></url>
+  <url><loc>https://localcode.cc/tools/text-diff.html</loc><priority>0.8</priority></url>
+  <url><loc>https://localcode.cc/tools/sql-css-minify.html</loc><priority>0.8</priority></url>
+  <url><loc>https://localcode.cc/tools/timestamp-converter.html</loc><priority>0.8</priority></url>
+  <url><loc>https://localcode.cc/tools/chmod-cidr.html</loc><priority>0.8</priority></url>
+</urlset>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Linux Chmod Calculator & IPv4 CIDR Subnet Calculator — LocalCode</title>
+  <meta name="description" content="Calculate Unix chmod octal and symbolic permissions (rwxr-xr-x) and IPv4 CIDR subnet ranges, netmasks, and usable host counts 100% offline." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #232f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    .promo-box { margin: 0 0 24px; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
+    th { background: var(--bg); color: var(--muted); font-weight: 600; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input[type="text"] { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: ui-monospace, monospace; font-size: 0.92rem; outline: none; }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
+    .kv-list { display: flex; flex-direction: column; gap: 7px; font-size: 0.86rem; }
+    .kv { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; display: flex; justify-content: space-between; gap: 10px; }
+    .kv span:first-child { color: var(--muted); font-weight: 600; }
+    .kv code { font-family: ui-monospace, monospace; color: var(--text); }
+    .status { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
+    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+    .doc-box ul { margin-left: 20px; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">⚡ <span>Local</span>Code</a>
+      <a href="../index.html" class="back-link">← All 12 Tools</a>
+    </div>
+  </header>
+  <main>
+    <div class="promo-box"></div>
+    <h1>Linux Chmod & IPv4 CIDR Subnet Calculator</h1>
+    <p class="subtitle">Compute Unix file permission bitmasks and VPC / firewall IPv4 CIDR network ranges 100% offline.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">Linux Chmod Permission Matrix</div>
+        <table>
+          <thead><tr><th>Scope</th><th>Read (4)</th><th>Write (2)</th><th>Execute (1)</th></tr></thead>
+          <tbody>
+            <tr><td>Owner (u)</td><td><input type="checkbox" id="c0" checked /></td><td><input type="checkbox" id="c1" checked /></td><td><input type="checkbox" id="c2" checked /></td></tr>
+            <tr><td>Group (g)</td><td><input type="checkbox" id="c3" checked /></td><td><input type="checkbox" id="c4" /></td><td><input type="checkbox" id="c5" checked /></td></tr>
+            <tr><td>Public (o)</td><td><input type="checkbox" id="c6" checked /></td><td><input type="checkbox" id="c7" /></td><td><input type="checkbox" id="c8" checked /></td></tr>
+          </tbody>
+        </table>
+        <div class="row">
+          <button class="btn" data-oct="755">755 (Dirs/Scripts)</button>
+          <button class="btn" data-oct="644">644 (Web Files)</button>
+          <button class="btn" data-oct="600">600 (SSH Keys)</button>
+        </div>
+        <div class="kv-list">
+          <div class="kv"><span>Octal Mode</span><code id="octOut">0755</code></div>
+          <div class="kv"><span>Symbolic Mode</span><code id="symOut">-rwxr-xr-x</code></div>
+          <div class="kv"><span>Command</span><code id="cmdOut">chmod 755 target_file</code></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">IPv4 CIDR Subnet Calculator</div>
+        <div class="row">
+          <input type="text" id="cidrInput" value="10.0.16.0/20" placeholder="e.g. 192.168.1.0/24" />
+          <button class="btn btn-primary" id="btnCalcCidr">Calculate</button>
+        </div>
+        <div class="row">
+          <button class="btn" data-cidr="10.0.0.0/16">10.0.0.0/16</button>
+          <button class="btn" data-cidr="172.16.0.0/20">172.16.0.0/20</button>
+          <button class="btn" data-cidr="192.168.1.0/24">192.168.1.0/24</button>
+        </div>
+        <div class="kv-list">
+          <div class="kv"><span>Network Address</span><code id="cNet">—</code></div>
+          <div class="kv"><span>Broadcast Address</span><code id="cBcast">—</code></div>
+          <div class="kv"><span>Subnet Mask</span><code id="cMask">—</code></div>
+          <div class="kv"><span>Usable Host Range</span><code id="cRange">—</code></div>
+          <div class="kv"><span>Usable Hosts</span><code id="cHosts">—</code></div>
+        </div>
+      </div>
+    </div>
+    <div class="status" id="statusBar">Ready. All bitmask and subnet calculations execute locally in your browser.</div>
+    <section class="doc-box">
+      <h2>Linux Permissions & Cloud VPC Subnetting Reference</h2>
+      <p>Misconfigured file permissions or overlapping CIDR blocks can expose private SSH keys or break cloud VPC peering. Use this offline calculator to verify bitmasks before applying server or firewall rules.</p>
+      <ul>
+        <li><strong>Octal Permission Bits:</strong> Each digit sums Read (<code>4</code>), Write (<code>2</code>), and Execute (<code>1</code>) for Owner, Group, and Others. Always restrict private keys and <code>.env</code> secrets to <code>600</code>.</li>
+        <li><strong>IPv4 CIDR Prefix (<code>/0</code> to <code>/32</code>):</strong> Determines how many leading bits form the network prefix. Standard <code>/24</code> subnets provide 254 usable host IPs; <code>/32</code> represents a single host route.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
+    <div style="margin-top:6px;">
+      <a href="../index.html">All 12 Tools</a>
+      <a href="../privacy.html">Privacy & Security Policy</a>
+      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
+    </div>
+  </footer>
+  <script>
+    const statusBar = document.getElementById("statusBar");
+    const octOut = document.getElementById("octOut");
+    const symOut = document.getElementById("symOut");
+    const cmdOut = document.getElementById("cmdOut");
+
+    const cidrInput = document.getElementById("cidrInput");
+    const cNet = document.getElementById("cNet");
+    const cBcast = document.getElementById("cBcast");
+    const cMask = document.getElementById("cMask");
+    const cRange = document.getElementById("cRange");
+    const cHosts = document.getElementById("cHosts");
+
+    function setStatus(msg, type) {
+      statusBar.textContent = msg;
+      statusBar.className = "status" + (type ? " " + type : "");
+    }
+
+    function updateChmod() {
+      const weights = Array.of(4, 2, 1);
+      const chars = Array.of("r", "w", "x");
+      let oct = "";
+      let sym = "-";
+      for (let g = 0; g < 3; g += 1) {
+        let sum = 0;
+        for (let b = 0; b < 3; b += 1) {
+          const checked = document.getElementById("c" + (g * 3 + b)).checked;
+          if (checked) sum += weights.at(b);
+          sym += checked ? chars.at(b) : "-";
+        }
+        oct += sum.toString();
+      }
+      octOut.textContent = "0" + oct;
+      symOut.textContent = sym;
+      cmdOut.textContent = "chmod " + oct + " target_file";
+    }
+
+    function applyOctal(oct) {
+      for (let g = 0; g < 3; g += 1) {
+        const digit = parseInt(oct.charAt(g), 10) || 0;
+        document.getElementById("c" + (g * 3)).checked = (digit & 4) !== 0;
+        document.getElementById("c" + (g * 3 + 1)).checked = (digit & 2) !== 0;
+        document.getElementById("c" + (g * 3 + 2)).checked = (digit & 1) !== 0;
+      }
+      updateChmod();
+    }
+
+    function intToIp(num) {
+      const u = num >>> 0;
+      return ((u >>> 24) & 255) + "." + ((u >>> 16) & 255) + "." + ((u >>> 8) & 255) + "." + (u & 255);
+    }
+
+    function calcCidr() {
+      const raw = cidrInput.value.trim();
+      const parts = raw.split("/");
+      if (parts.length !== 2) {
+        setStatus("Enter valid IPv4 CIDR format such as 10.0.16.0/20.", "err");
+        return;
+      }
+      const octets = parts.at(0).split(".");
+      const prefix = Number(parts.at(1));
+      if (octets.length !== 4 || !Number.isInteger(prefix) || prefix < 0 || prefix > 32) {
+        setStatus("Invalid IPv4 address or CIDR prefix (/0 to /32).", "err");
+        return;
+      }
+      let ipInt = 0;
+      for (let i = 0; i < 4; i += 1) {
+        const n = Number(octets.at(i));
+        if (!/^\d+$/.test(octets.at(i)) || n < 0 || n > 255) {
+          setStatus("Each IPv4 octet must be between 0 and 255.", "err");
+          return;
+        }
+        ipInt = ((ipInt << 8) | n) >>> 0;
+      }
+      const mask = prefix === 0 ? 0 : ((0xffffffff << (32 - prefix)) >>> 0);
+      const net = (ipInt & mask) >>> 0;
+      const bcast = (net | (~mask >>> 0)) >>> 0;
+      const total = Math.pow(2, 32 - prefix);
+      const usable = prefix === 32 ? 1 : prefix === 31 ? 2 : Math.max(0, total - 2);
+      const firstHost = prefix >= 31 ? net : (net + 1) >>> 0;
+      const lastHost = prefix >= 31 ? bcast : (bcast - 1) >>> 0;
+
+      cNet.textContent = intToIp(net) + "/" + prefix;
+      cBcast.textContent = intToIp(bcast);
+      cMask.textContent = intToIp(mask);
+      cRange.textContent = intToIp(firstHost) + " — " + intToIp(lastHost);
+      cHosts.textContent = usable.toLocaleString() + " (" + total.toLocaleString() + " total)";
+      setStatus("Calculated IPv4 CIDR block " + intToIp(net) + "/" + prefix + " locally.", "ok");
+    }
+
+    for (let i = 0; i < 9; i += 1) {
+      document.getElementById("c" + i).addEventListener("change", updateChmod);
+    }
+    document.querySelectorAll("button[data-oct]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyOctal(btn.getAttribute("data-oct"));
+        setStatus("Applied chmod " + btn.getAttribute("data-oct") + " preset.", "ok");
+      });
+    });
+
+    document.getElementById("btnCalcCidr").addEventListener("click", calcCidr);
+    cidrInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") calcCidr();
+    });
+    document.querySelectorAll("button[data-cidr]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cidrInput.value = btn.getAttribute("data-cidr");
+        calcCidr();
+      });
+    });
+
+    updateChmod();
+    calcCidr();
+  </script>
+</body>
+</html>

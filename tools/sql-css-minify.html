@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline SQL Formatter & CSS Minifier / Beautifier — LocalCode</title>
+  <meta name="description" content="Format messy SQL queries with uppercase keywords and proper indentation, or minify and prettify CSS stylesheets 100% locally in your browser." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #232f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    .promo-box { margin: 0 0 24px; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
+    .pane { display: flex; flex-direction: column; gap: 6px; }
+    .pane-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    textarea { width: 100%; height: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.86rem; resize: vertical; outline: none; }
+    textarea:focus { border-color: var(--accent); }
+    .status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+    .doc-box ul { margin-left: 20px; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">⚡ <span>Local</span>Code</a>
+      <a href="../index.html" class="back-link">← All 12 Tools</a>
+    </div>
+  </header>
+  <main>
+    <div class="promo-box"></div>
+    <h1>SQL Formatter & CSS Minifier / Beautifier</h1>
+    <p class="subtitle">Beautify complex SQL queries or compress and format CSS stylesheets 100% locally in your browser.</p>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnSqlFormat">Format SQL →</button>
+      <button class="btn" id="btnSqlMinify">Minify SQL →</button>
+      <button class="btn btn-primary" id="btnCssMinify">Minify CSS →</button>
+      <button class="btn" id="btnCssFormat">Beautify CSS →</button>
+      <button class="btn" id="btnClear">Clear</button>
+    </div>
+    <div class="editor-grid">
+      <div class="pane">
+        <div class="pane-head">
+          <span>RAW SQL OR CSS INPUT</span>
+          <button class="btn" id="btnCopyIn" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+        </div>
+        <textarea id="rawInput" placeholder="Paste raw SQL query or CSS rules here..."></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span>FORMATTED / MINIFIED OUTPUT</span>
+          <button class="btn" id="btnCopyOut" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+        </div>
+        <textarea id="outText" readonly placeholder="Output appears here..."></textarea>
+      </div>
+    </div>
+    <div class="status" id="statusBar">Ready. String literals inside SQL and CSS are preserved safely during formatting and minification.</div>
+    <section class="doc-box">
+      <h2>Offline SQL Pretty-Printing & CSS Compression</h2>
+      <p>Production SQL queries from ORM logs (Laravel Eloquent, Prisma, Hibernate) often arrive on a single unreadable line, while inline CSS benefits from whitespace stripping before deployment.</p>
+      <ul>
+        <li><strong>SQL Clause Indentation:</strong> Uppercases core SQL keywords (<code>SELECT</code>, <code>FROM</code>, <code>LEFT JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>ORDER BY</code>, <code>LIMIT</code>) and aligns clauses onto clean lines without corrupting quoted strings.</li>
+        <li><strong>Zero-Loss CSS Minification:</strong> Strips block comments, redundant newlines, and extra spaces around braces and semicolons while reporting exact byte-size savings.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
+    <div style="margin-top:6px;">
+      <a href="../index.html">All 12 Tools</a>
+      <a href="../privacy.html">Privacy & Security Policy</a>
+      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
+    </div>
+  </footer>
+  <script>
+    const rawInput = document.getElementById("rawInput");
+    const outText = document.getElementById("outText");
+    const statusBar = document.getElementById("statusBar");
+
+    function setStatus(msg, type) {
+      statusBar.textContent = msg;
+      statusBar.className = "status" + (type ? " " + type : "");
+    }
+
+    function protectLiterals(code, regex, transformFn) {
+      const store = Array.of();
+      const masked = code.replace(regex, (m) => {
+        const key = "__LIT_" + store.length + "__";
+        store.push(m);
+        return key;
+      });
+      let res = transformFn(masked);
+      for (let i = 0; i < store.length; i += 1) {
+        res = res.replace("__LIT_" + i + "__", () => store.at(i));
+      }
+      return res;
+    }
+
+    function formatSql(sql) {
+      return protectLiterals(sql, /'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`/g, (s) => {
+        let out = s.replace(/\s+/g, " ").trim();
+        const kws = Array.of(
+          "LEFT OUTER JOIN", "RIGHT OUTER JOIN", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL JOIN",
+          "GROUP BY", "ORDER BY", "UNION ALL", "INSERT INTO", "DELETE FROM",
+          "SELECT", "FROM", "WHERE", "HAVING", "LIMIT", "OFFSET", "VALUES", "UPDATE", "SET", "UNION"
+        );
+        for (let i = 0; i < kws.length; i += 1) {
+          const kw = kws.at(i);
+          const re = new RegExp("\\b" + kw.replace(/ /g, "\\s+") + "\\b", "gi");
+          out = out.replace(re, "\n" + kw);
+        }
+        out = out.replace(/\b(AND|OR)\b/gi, "\n  $1");
+        out = out.replace(/,\s*/g, ",\n  ");
+        return out.replace(/^\n+/, "").trim();
+      });
+    }
+
+    function minifySql(sql) {
+      return protectLiterals(sql, /'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`/g, (s) => {
+        return s.replace(/--[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
+      });
+    }
+
+    function minifyCss(css) {
+      return protectLiterals(css, /'(?:\\'|[^'])*'|"(?:\\"|[^"])*"/g, (s) => {
+        return s
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\s+/g, " ")
+          .replace(/\s*([{}:;,>+~])\s*/g, "$1")
+          .replace(/;}/g, "}")
+          .trim();
+      });
+    }
+
+    function formatCss(css) {
+      const clean = minifyCss(css);
+      return protectLiterals(clean, /'(?:\\'|[^'])*'|"(?:\\"|[^"])*"/g, (s) => {
+        return s
+          .replace(/\{/g, " {\n  ")
+          .replace(/;/g, ";\n  ")
+          .replace(/\n  \}/g, "\n}\n")
+          .replace(/:/g, ": ")
+          .trim();
+      });
+    }
+
+    function runTransform(fn, label) {
+      const src = rawInput.value;
+      if (!src.trim()) return setStatus("Enter SQL or CSS code on the left first.", "");
+      const res = fn(src);
+      outText.value = res;
+      const saved = src.length - res.length;
+      const note = saved > 0 ? " (saved " + saved + " chars)" : "";
+      setStatus(label + " complete" + note + ".", "ok");
+    }
+
+    document.getElementById("btnSqlFormat").addEventListener("click", () => runTransform(formatSql, "SQL formatting"));
+    document.getElementById("btnSqlMinify").addEventListener("click", () => runTransform(minifySql, "SQL minification"));
+    document.getElementById("btnCssMinify").addEventListener("click", () => runTransform(minifyCss, "CSS minification"));
+    document.getElementById("btnCssFormat").addEventListener("click", () => runTransform(formatCss, "CSS beautification"));
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      rawInput.value = "";
+      outText.value = "";
+      setStatus("Cleared both panes.", "");
+    });
+    document.getElementById("btnCopyIn").addEventListener("click", () => {
+      if (rawInput.value) navigator.clipboard.writeText(rawInput.value);
+      setStatus("Copied input to clipboard.", "ok");
+    });
+    document.getElementById("btnCopyOut").addEventListener("click", () => {
+      if (outText.value) navigator.clipboard.writeText(outText.value);
+      setStatus("Copied output to clipboard.", "ok");
+    });
+  </script>
+</body>
+</html>

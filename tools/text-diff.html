@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Line-by-Line & Inline Text Diff Checker — LocalCode</title>
+  <meta name="description" content="Compare two text snippets, JSON payloads, .env files, or server configs with line-level and inline character diff highlights 100% offline." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #232f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    .promo-box { margin: 0 0 24px; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
+    .opt-label { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
+    .pane { display: flex; flex-direction: column; gap: 6px; }
+    .pane-head { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    textarea { width: 100%; height: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.86rem; resize: vertical; outline: none; }
+    textarea:focus { border-color: var(--accent); }
+    .status { margin: 14px 0; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .diff-out { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, monospace; font-size: 0.85rem; max-height: 360px; overflow: auto; }
+    .diff-line { padding: 2px 8px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; }
+    .diff-add { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .diff-del { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .diff-eq { color: var(--muted); }
+    .hl-del { background: rgba(239, 68, 68, 0.48); color: #fff; border-radius: 3px; padding: 0 2px; }
+    .hl-add { background: rgba(16, 185, 129, 0.45); color: #fff; border-radius: 3px; padding: 0 2px; }
+    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
+    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+    .doc-box ul { margin-left: 20px; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="../index.html" class="brand">⚡ <span>Local</span>Code</a>
+      <a href="../index.html" class="back-link">← All 12 Tools</a>
+    </div>
+  </header>
+  <main>
+    <div class="promo-box"></div>
+    <h1>Line-by-Line & Inline Text Diff Checker</h1>
+    <p class="subtitle">Compare .env files, Nginx configs, JSON documents, and code revisions locally with LCS and inline character diff highlights.</p>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnCompare">Compare Diff</button>
+      <button class="btn" id="btnSwap">Swap Sides</button>
+      <button class="btn" id="btnClear">Clear</button>
+      <label class="opt-label"><input type="checkbox" id="trimCb" /> Ignore Leading/Trailing Spaces</label>
+    </div>
+    <div class="editor-grid">
+      <div class="pane">
+        <div class="pane-head">ORIGINAL TEXT (LEFT)</div>
+        <textarea id="leftInput" placeholder="Paste original configuration or text here..."></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-head">MODIFIED TEXT (RIGHT)</div>
+        <textarea id="rightInput" placeholder="Paste updated configuration or text here..."></textarea>
+      </div>
+    </div>
+    <div class="status" id="statusBar">Ready. Paste two text blocks above to compute line-by-line and inline differences offline.</div>
+    <div class="diff-out" id="diffOut"></div>
+    <section class="doc-box">
+      <h2>Private Configuration & Secret Diffing</h2>
+      <p>Comparing production <code>.env</code> secrets, Kubernetes manifests, or SQL migrations on cloud diff websites risks leaking credentials. LocalCode executes Longest Common Subsequence (LCS) line comparison plus inline substring highlighting directly in your browser tab.</p>
+      <ul>
+        <li><strong>Two-Tier Highlighting:</strong> Modified lines highlight the exact changed characters inside the line alongside red (<code>-</code>) and green (<code>+</code>) line markers.</li>
+        <li><strong>Whitespace Normalization:</strong> Enable <em>Ignore Leading/Trailing Spaces</em> to filter out indentation noise when comparing reformatted files.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
+    <div style="margin-top:6px;">
+      <a href="../index.html">All 12 Tools</a>
+      <a href="../privacy.html">Privacy & Security Policy</a>
+      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
+    </div>
+  </footer>
+  <script>
+    const leftInput = document.getElementById("leftInput");
+    const rightInput = document.getElementById("rightInput");
+    const trimCb = document.getElementById("trimCb");
+    const statusBar = document.getElementById("statusBar");
+    const diffOut = document.getElementById("diffOut");
+
+    function norm(line) {
+      return trimCb.checked ? line.trim() : line;
+    }
+
+    function computeDiff() {
+      const a = leftInput.value.split(/\r?\n/);
+      const b = rightInput.value.split(/\r?\n/);
+      const m = a.length;
+      const n = b.length;
+      const stride = n + 1;
+      const dp = new Uint32Array((m + 1) * stride);
+
+      for (let i = m - 1; i >= 0; i -= 1) {
+        const lineA = norm(a.at(i));
+        for (let j = n - 1; j >= 0; j -= 1) {
+          const idx = i * stride + j;
+          if (lineA === norm(b.at(j))) {
+            dp.set(Array.of(dp.at((i + 1) * stride + (j + 1)) + 1), idx);
+          } else {
+            const down = dp.at((i + 1) * stride + j);
+            const right = dp.at(i * stride + (j + 1));
+            dp.set(Array.of(down >= right ? down : right), idx);
+          }
+        }
+      }
+
+      diffOut.innerHTML = "";
+      let i = 0;
+      let j = 0;
+      let added = 0;
+      let removed = 0;
+      const frag = document.createDocumentFragment();
+
+      function appendHighlighted(cls, prefix, text, start, end, hlCls) {
+        const div = document.createElement("div");
+        div.className = "diff-line " + cls;
+        div.appendChild(document.createTextNode(prefix + " " + text.slice(0, start)));
+        if (end > start) {
+          const span = document.createElement("span");
+          span.className = hlCls;
+          span.textContent = text.slice(start, end);
+          div.appendChild(span);
+        }
+        div.appendChild(document.createTextNode(text.slice(end)));
+        frag.appendChild(div);
+      }
+
+      function appendPair(oldStr, newStr) {
+        let p = 0;
+        const minLen = Math.min(oldStr.length, newStr.length);
+        while (p < minLen && oldStr.charAt(p) === newStr.charAt(p)) p += 1;
+        let s = 0;
+        while (s < (minLen - p) && oldStr.charAt(oldStr.length - 1 - s) === newStr.charAt(newStr.length - 1 - s)) s += 1;
+        appendHighlighted("diff-del", "-", oldStr, p, oldStr.length - s, "hl-del");
+        appendHighlighted("diff-add", "+", newStr, p, newStr.length - s, "hl-add");
+      }
+
+      while (i < m && j < n) {
+        if (norm(a.at(i)) === norm(b.at(j))) {
+          appendHighlighted("diff-eq", " ", a.at(i), 0, 0, "");
+          i += 1;
+          j += 1;
+        } else if (dp.at((i + 1) * stride + j) >= dp.at(i * stride + (j + 1))) {
+          if (j < n && dp.at((i + 1) * stride + j) === dp.at(i * stride + (j + 1))) {
+            appendPair(a.at(i), b.at(j));
+            removed += 1;
+            added += 1;
+            i += 1;
+            j += 1;
+          } else {
+            appendHighlighted("diff-del", "-", a.at(i), 0, 0, "");
+            removed += 1;
+            i += 1;
+          }
+        } else {
+          appendHighlighted("diff-add", "+", b.at(j), 0, 0, "");
+          added += 1;
+          j += 1;
+        }
+      }
+      while (i < m) {
+        appendHighlighted("diff-del", "-", a.at(i), 0, 0, "");
+        removed += 1;
+        i += 1;
+      }
+      while (j < n) {
+        appendHighlighted("diff-add", "+", b.at(j), 0, 0, "");
+        added += 1;
+        j += 1;
+      }
+
+      diffOut.appendChild(frag);
+      statusBar.className = "status ok";
+      statusBar.textContent = "Diff complete: +" + added + " addition(s), -" + removed + " deletion(s).";
+    }
+
+    document.getElementById("btnCompare").addEventListener("click", computeDiff);
+    document.getElementById("btnSwap").addEventListener("click", () => {
+      const tmp = leftInput.value;
+      leftInput.value = rightInput.value;
+      rightInput.value = tmp;
+      computeDiff();
+    });
+    document.getElementById("btnClear").addEventListener("click", () => {
+      leftInput.value = "";
+      rightInput.value = "";
+      diffOut.innerHTML = "";
+      statusBar.className = "status";
+      statusBar.textContent = "Cleared both editors.";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalCode — 100% Client-Side & Offline Developer Security Toolkit</title>
+  <meta name="description" content="Format JSON, decode JWTs, test Regex, generate UUIDs, and encode data 100% locally in your browser. Zero server uploads, zero logs, air-gapped ready." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-hover: #1a2333;
+      --border: #232f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    main { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 32px 20px 60px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-weight: 600;
+    }
+    .hero { text-align: center; padding: 36px 12px 28px; }
+    .hero h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .hero p { color: var(--muted); max-width: 680px; margin: 0 auto 24px; font-size: 1.05rem; }
+    .controls { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 32px; }
+    .search-box {
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); background: var(--surface-hover); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .icon { font-size: 1.4rem; }
+    .tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .card-link { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+    .promo-box {
+      margin: 36px 0 12px;
+      padding: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .seo-info {
+      margin-top: 40px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .seo-info h3 { font-size: 1.15rem; margin-bottom: 10px; color: var(--text); }
+    .seo-info p { font-size: 0.92rem; color: var(--muted); margin-bottom: 12px; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 40px 0; display: none; }
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .footer-links { margin-top: 8px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="brand">⚡ <span>Local</span>Code</a>
+      <span class="badge">🔒 100% Client-Side • Zero Server Logs</span>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Offline Developer & Security Toolkit</h1>
+      <p>Format JSON, inspect JWT tokens, test regular expressions, and generate cryptographic IDs locally inside your browser. Your payloads never touch a server.</p>
+      <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="Search 12 offline dev tools (e.g. JSON, JWT, Regex, Base64, Cron)..." />
+        <div class="tabs">
+          <button class="tab-btn active" data-cat="all">All Tools (12)</button>
+          <button class="tab-btn" data-cat="format">Format & Diff</button>
+          <button class="tab-btn" data-cat="encode">Encode & Crypto</button>
+          <button class="tab-btn" data-cat="gen">Generators & Time</button>
+        </div>
+      </div>
+    </section>
+    <section class="grid" id="toolGrid">
+      <a href="tools/json-formatter.html" class="card" data-cat="format" data-tags="json format validate minify prettify tree">
+        <div>
+          <div class="card-top"><span class="icon">🧾</span><span class="tag">Format</span></div>
+          <h2>JSON Formatter & Validator</h2>
+          <p>Beautify, minify, sort keys, and validate nested JSON payloads locally without leaking API data.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/jwt-decoder.html" class="card" data-cat="encode" data-tags="jwt token decode header payload claims auth">
+        <div>
+          <div class="card-top"><span class="icon">🔑</span><span class="icon-tag tag">Security</span></div>
+          <h2>Offline JWT Token Decoder</h2>
+          <p>Inspect JWT headers, claims, and expiration timestamps air-gapped with zero network transmission.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/regex-tester.html" class="card" data-cat="format" data-tags="regex regular expression match replace test">
+        <div>
+          <div class="card-top"><span class="icon">🎯</span><span class="tag">Testing</span></div>
+          <h2>Regex Live Tester & Debugger</h2>
+          <p>Test JavaScript regular expressions with real-time match highlighting, capture groups, and flags.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/base64-codec.html" class="card" data-cat="encode" data-tags="base64 encode decode utf8 string binary">
+        <div>
+          <div class="card-top"><span class="icon">🔐</span><span class="tag">Encode</span></div>
+          <h2>Base64 & UTF-8 Encoder/Decoder</h2>
+          <p>Convert text and credentials to and from Base64 or URL-safe Base64 instantly inside your browser.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/uuid-password.html" class="card" data-cat="gen" data-tags="uuid v4 guid password generator crypto entropy">
+        <div>
+          <div class="card-top"><span class="icon">🎲</span><span class="tag">Crypto</span></div>
+          <h2>Bulk UUID v4 & Password Generator</h2>
+          <p>Generate cryptographically secure UUIDs and high-entropy passwords via Web Crypto API.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/cron-parser.html" class="card" data-cat="gen" data-tags="cron schedule expression parser human readable">
+        <div>
+          <div class="card-top"><span class="icon">⏱️</span><span class="tag">Schedule</span></div>
+          <h2>Cron Expression Explainer</h2>
+          <p>Translate 5-field Linux and cloud cron schedules into plain English and preview next run times.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/url-html-codec.html" class="card" data-cat="encode" data-tags="url encode decode html entities escape">
+        <div>
+          <div class="card-top"><span class="icon">🔗</span><span class="tag">Encode</span></div>
+          <h2>URL & HTML Entity Encoder</h2>
+          <p>Safely percent-encode query strings or escape HTML special characters without server roundtrips.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/hash-generator.html" class="card" data-cat="encode" data-tags="sha256 sha512 sha1 hash checksum digest">
+        <div>
+          <div class="card-top"><span class="icon">🛡️</span><span class="tag">Crypto</span></div>
+          <h2>SHA-256 / SHA-512 Hash Generator</h2>
+          <p>Compute cryptographic file and text digests natively via SubtleCrypto Web API in milliseconds.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/text-diff.html" class="card" data-cat="format" data-tags="diff compare text json code lines">
+        <div>
+          <div class="card-top"><span class="icon">⚖️</span><span class="tag">Compare</span></div>
+          <h2>Line-by-Line Text & Config Diff</h2>
+          <p>Compare two config files, JSON snippets, or code blocks side-by-side to spot added or removed lines.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/sql-css-minify.html" class="card" data-cat="format" data-tags="sql format css minify beautify query">
+        <div>
+          <div class="card-top"><span class="icon">🧹</span><span class="tag">Format</span></div>
+          <h2>SQL Formatter & CSS Minifier</h2>
+          <p>Clean up messy SQL queries with keyword indentation or compress stylesheets for production.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/timestamp-converter.html" class="card" data-cat="gen" data-tags="unix timestamp epoch date iso8601 utc">
+        <div>
+          <div class="card-top"><span class="icon">🕒</span><span class="tag">Time</span></div>
+          <h2>Unix Timestamp & ISO-8601 Converter</h2>
+          <p>Convert epoch seconds and milliseconds to UTC, local time, and ISO strings offline.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+      <a href="tools/chmod-cidr.html" class="card" data-cat="gen" data-tags="chmod linux permissions cidr subnet ip mask">
+        <div>
+          <div class="card-top"><span class="icon">🖥️</span><span class="tag">SysAdmin</span></div>
+          <h2>Linux Chmod & IP CIDR Calculator</h2>
+          <p>Calculate octal file permissions (755/644) and IPv4 subnet ranges locally for server ops.</p>
+        </div>
+        <span class="card-link">Launch Tool →</span>
+      </a>
+    </section>
+    <p class="empty-msg" id="emptyMsg">No matching developer tools found. Try clearing your filter.</p>
+    <div class="promo-box"></div>
+    <section class="seo-info">
+      <h3>Why Use 100% Client-Side Developer Tools?</h3>
+      <p>Many online formatters and decoders transmit your raw inputs to remote backend servers for processing. Pasting production JSON payloads, authentication JWT tokens, or internal SQL queries into server-backed websites creates unnecessary security and compliance risks.</p>
+      <p>Every utility on LocalCode executes exclusively inside your local browser engine using native JavaScript and Web Crypto APIs. Disconnect from the internet at any time—all 12 tools will continue working at full speed with zero network requests.</p>
+    </section>
+  </main>
+  <footer>
+    <div>© 2026 LocalCode Studio. All processing runs 100% locally in your browser. Zero server uploads or tracking.</div>
+    <div class="footer-links">
+      <a href="index.html">All 12 Tools</a>
+      <a href="privacy.html">Privacy & Security Policy</a>
+      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
+    </div>
+  </footer>
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const cards = Array.from(document.querySelectorAll(".card"));
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    const emptyMsg = document.getElementById("emptyMsg");
+    let activeCat = "all";
+
+    function filterTools() {
+      const q = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const cat = card.getAttribute("data-cat");
+        const tags = (card.getAttribute("data-tags") || "") + " " + card.textContent.toLowerCase();
+        const matchCat = activeCat === "all" || cat === activeCat;
+        const matchQuery = !q || tags.includes(q);
+        const show = matchCat && matchQuery;
+        card.style.display = show ? "flex" : "none";
+        if (show) visibleCount += 1;
+      });
+      emptyMsg.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterTools);
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.getAttribute("data-cat");
+        filterTools();
+      });
+    });
+  </script>
+</body>
+</html>
