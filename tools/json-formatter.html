@@ -1,223 +1,211 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="localcode">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline JSON Formatter, Validator & Minifier — LocalCode</title>
+  <title>Offline JSON Formatter, Validator &amp; Minifier — LocalCode.cc</title>
   <meta name="description" content="Format, beautify, minify, sort keys, and validate JSON payloads 100% locally in your browser with zero server uploads." />
   <meta name="robots" content="index, follow" />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --border: #232f42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-    }
-    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
-    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .brand span { color: var(--accent); }
-    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-    h1 { font-size: 1.75rem; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-    .btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
-    .btn-primary:hover { opacity: 0.9; color: #0b0f17; }
-    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
-    .pane { display: flex; flex-direction: column; gap: 6px; }
-    .pane-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    textarea {
-      width: 100%;
-      height: 360px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
-      resize: vertical;
-      outline: none;
-    }
-    textarea:focus { border-color: var(--accent); }
-    .status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
-    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
-    .promo-box { margin: 28px 0; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
-    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
-    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
-    .doc-box h3 { font-size: 1rem; margin: 16px 0 6px; color: var(--accent); }
-    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
-    .doc-box ul { margin-left: 20px; }
-    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
-  </style>
+  <link rel="canonical" href="https://localcode.cc/tools/json-formatter.html" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/studio-base.css" />
+  <link rel="stylesheet" href="../css/tools.css" />
 </head>
 <body>
-  <header>
-    <div class="nav-wrap">
-      <a href="../index.html" class="brand">💻 <span>Local</span>Code</a>
-      <a href="../index.html" class="back-link">← All 12 Tools</a>
-    </div>
-  </header>
-  <main>
-    <div class="promo-box"></div>
-    <h1>JSON Formatter & Validator</h1>
-    <p class="subtitle">Beautify, minify, sort keys, and validate nested JSON payloads 100% locally in your browser.</p>
-    <div class="toolbar">
-      <button class="btn btn-primary" id="btnFormat2">Format (2 Spaces)</button>
-      <button class="btn" id="btnFormat4">Format (4 Spaces)</button>
-      <button class="btn" id="btnMinify">Minify</button>
-      <button class="btn" id="btnSort">Sort Keys A–Z</button>
-      <button class="btn" id="btnSample">Load Sample</button>
-      <button class="btn" id="btnClear">Clear</button>
-    </div>
-    <div class="editor-grid">
-      <div class="pane">
-        <div class="pane-head"><span>RAW JSON INPUT</span><span id="inCount">0 chars</span></div>
-        <textarea id="jsonInput" placeholder="Paste raw JSON payload here..."></textarea>
-      </div>
-      <div class="pane">
-        <div class="pane-head">
-          <span>FORMATTED OUTPUT</span>
-          <div>
-            <button class="btn" id="btnCopy" style="padding:3px 10px;font-size:0.78rem;">Copy</button>
-            <button class="btn" id="btnDownload" style="padding:3px 10px;font-size:0.78rem;">Download .json</button>
-          </div>
+  <div id="site-header"></div>
+  <script src="../js/site-header.js"></script>
+
+  <main class="lt-main">
+    <nav class="lt-breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>JSON Formatter &amp; Validator</span>
+    </nav>
+
+    <section class="lt-hero">
+      <h1 class="lt-title">JSON Formatter &amp; Validator</h1>
+      <p class="lt-subtitle">Beautify, minify, sort keys, and validate nested JSON payloads 100% locally in your browser.</p>
+    </section>
+
+    <section class="lt-card">
+      <div class="lt-codec-toolbar">
+        <div class="lt-codec-actions">
+          <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" id="btnFormat2">Format (2 Spaces)</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnFormat4">Format (4 Spaces)</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnMinify">Minify</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnSort">Sort Keys A–Z</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnSample">Load Sample</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm lt-text-danger" id="btnClear">Clear</button>
         </div>
-        <textarea id="jsonOutput" readonly placeholder="Validated output will appear here..."></textarea>
       </div>
-    </div>
-    <div class="status" id="statusBar">Ready. All JSON parsing executes offline inside your local browser engine.</div>
-    <section class="doc-box">
-      <h2>How to Format & Validate JSON Offline</h2>
+
+      <div class="lt-codec-grid">
+        <div class="lt-codec-pane">
+          <div class="lt-codec-pane-head">
+            <span>RAW JSON INPUT</span>
+            <span id="inCount">0 chars</span>
+          </div>
+          <textarea id="jsonInput" class="lt-textarea lt-codec-textarea lt-codec-textarea--lg" placeholder="Paste raw JSON payload here..."></textarea>
+        </div>
+
+        <div class="lt-codec-pane">
+          <div class="lt-codec-pane-head">
+            <span>FORMATTED OUTPUT</span>
+            <div class="lt-codec-pane-actions">
+              <button type="button" class="lt-btn lt-btn-secondary lt-codec-copy" id="btnCopy">Copy</button>
+              <button type="button" class="lt-btn lt-btn-secondary lt-codec-copy" id="btnDownload">Download .json</button>
+            </div>
+          </div>
+          <textarea id="jsonOutput" class="lt-textarea lt-codec-textarea lt-codec-textarea--lg" readonly placeholder="Validated output will appear here..."></textarea>
+        </div>
+      </div>
+
+      <div id="statusBar" class="lt-status is-info">Ready. All JSON parsing executes offline inside your local browser engine.</div>
+    </section>
+
+    <section class="lt-grid-3 lt-info-section">
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Zero Server Logs
+        </h3>
+        <p>API responses, secrets, and config payloads are parsed in local browser memory with zero network uploads.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          2/4-Space, Minify &amp; Sort
+        </h3>
+        <p>Format with 2 or 4 spaces, minify for compact transport, or recursively sort object keys A–Z.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Instant Syntax Check
+        </h3>
+        <p>Catches malformed tokens, trailing commas, and unquoted keys immediately with clear error messages.</p>
+      </div>
+    </section>
+
+    <section class="lt-card lt-guide">
+      <h2>How to Format &amp; Validate JSON Offline</h2>
       <p>Paste any raw API response, configuration file, or minified JSON object into the left input editor. Click <strong>Format (2 Spaces)</strong> or <strong>Format (4 Spaces)</strong> to pretty-print nested structures, or use <strong>Minify</strong> to strip whitespace for production payloads.</p>
-      <h3>Key Features & Privacy Guarantee</h3>
+
+      <h3>Key Features &amp; Privacy Guarantee</h3>
       <ul>
         <li><strong>Zero Server Transmission:</strong> Uses native browser <code>JSON.parse()</code> and <code>JSON.stringify()</code>. Your sensitive API keys and customer records never leave your machine.</li>
         <li><strong>Deterministic Key Sorting:</strong> Recursively sort object keys alphabetically to make comparing two JSON configs effortless.</li>
         <li><strong>Instant Syntax Diagnostics:</strong> Highlights unexpected tokens or trailing commas immediately upon parsing.</li>
       </ul>
+
       <h3>Frequently Asked Questions</h3>
-      <p><strong>Is it safe to paste production JSON here?</strong> Yes. Disconnect your Wi-Fi and test it—this page makes zero network requests.</p>
-      <p><strong>Why does my JSON fail validation?</strong> Standard JSON (RFC 8259) requires double quotes around keys and string values and does not allow trailing commas or comments.</p>
+      <p><strong>Is it safe to paste production JSON here?</strong><br />
+      Yes. Disconnect your Wi-Fi and test it—this page makes zero network requests.</p>
+
+      <p><strong>Why does my JSON fail validation?</strong><br />
+      Standard JSON (RFC 8259) requires double quotes around keys and string values and does not allow trailing commas or comments.</p>
     </section>
   </main>
-  <footer>
-    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
-    <div style="margin-top:6px;">
-      <a href="../index.html">All 12 Tools</a>
-      <a href="../privacy.html">Privacy & Security Policy</a>
-      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
-    </div>
-  </footer>
+
+  <div id="site-footer"></div>
+  <script src="../js/site-footer.js"></script>
   <script>
-    const inputEl = document.getElementById("jsonInput");
-    const outputEl = document.getElementById("jsonOutput");
-    const statusEl = document.getElementById("statusBar");
-    const inCountEl = document.getElementById("inCount");
+    (function () {
+      const inputEl = document.getElementById("jsonInput");
+      const outputEl = document.getElementById("jsonOutput");
+      const statusEl = document.getElementById("statusBar");
+      const inCountEl = document.getElementById("inCount");
 
-    function setStatus(msg, type) {
-      statusEl.textContent = msg;
-      statusEl.className = "status" + (type ? " " + type : "");
-    }
-
-    function sortObject(val) {
-      if (Array.isArray(val)) return val.map(sortObject);
-      if (val && typeof val === "object") {
-        const sorted = {};
-        Object.keys(val).sort().forEach((k) => {
-          sorted[k] = sortObject(val[k]);
-        });
-        return sorted;
+      function setStatus(msg, type) {
+        statusEl.textContent = msg;
+        statusEl.className = "lt-status";
+        if (type === "ok") {
+          statusEl.classList.add("is-success");
+        } else if (type === "err") {
+          statusEl.classList.add("is-error");
+        } else {
+          statusEl.classList.add("is-info");
+        }
       }
-      return val;
-    }
 
-    function processJson(spaces, doSort) {
-      const raw = inputEl.value.trim();
-      if (!raw) {
+      function sortObject(val) {
+        if (Array.isArray(val)) return val.map(sortObject);
+        if (val && typeof val === "object") {
+          const sorted = {};
+          Object.keys(val).sort().forEach((k) => {
+            sorted[k] = sortObject(val[k]);
+          });
+          return sorted;
+        }
+        return val;
+      }
+
+      function processJson(spaces, doSort) {
+        const raw = inputEl.value.trim();
+        if (!raw) {
+          outputEl.value = "";
+          setStatus("Please paste a JSON string first.", "");
+          return;
+        }
+        try {
+          let parsed = JSON.parse(raw);
+          if (doSort) parsed = sortObject(parsed);
+          outputEl.value = JSON.stringify(parsed, null, spaces);
+          setStatus("Valid JSON • Processed 100% locally (" + outputEl.value.length + " chars).", "ok");
+        } catch (err) {
+          setStatus("Syntax Error: " + err.message, "err");
+        }
+      }
+
+      inputEl.addEventListener("input", () => {
+        inCountEl.textContent = inputEl.value.length + " chars";
+      });
+
+      document.getElementById("btnFormat2").addEventListener("click", () => processJson(2, false));
+      document.getElementById("btnFormat4").addEventListener("click", () => processJson(4, false));
+      document.getElementById("btnMinify").addEventListener("click", () => processJson(0, false));
+      document.getElementById("btnSort").addEventListener("click", () => processJson(2, true));
+
+      document.getElementById("btnSample").addEventListener("click", () => {
+        const sample = { service: "LocalCode-api", version: 2, active: true, roles: ["admin", "auditor"], meta: { region: "ap-northeast-1", zeroLogs: true } };
+        inputEl.value = JSON.stringify(sample);
+        inCountEl.textContent = inputEl.value.length + " chars";
+        processJson(2, false);
+      });
+
+      document.getElementById("btnClear").addEventListener("click", () => {
+        inputEl.value = "";
         outputEl.value = "";
-        setStatus("Please paste a JSON string first.", "");
-        return;
-      }
-      try {
-        let parsed = JSON.parse(raw);
-        if (doSort) parsed = sortObject(parsed);
-        outputEl.value = JSON.stringify(parsed, null, spaces);
-        setStatus("Valid JSON • Processed 100% locally (" + outputEl.value.length + " chars).", "ok");
-      } catch (err) {
-        setStatus("Syntax Error: " + err.message, "err");
-      }
-    }
+        inCountEl.textContent = "0 chars";
+        setStatus("Cleared. Ready for new input.", "");
+      });
 
-    inputEl.addEventListener("input", () => {
-      inCountEl.textContent = inputEl.value.length + " chars";
-    });
+      document.getElementById("btnCopy").addEventListener("click", () => {
+        if (!outputEl.value) return;
+        navigator.clipboard.writeText(outputEl.value);
+        setStatus("Copied formatted JSON to clipboard.", "ok");
+      });
 
-    document.getElementById("btnFormat2").addEventListener("click", () => processJson(2, false));
-    document.getElementById("btnFormat4").addEventListener("click", () => processJson(4, false));
-    document.getElementById("btnMinify").addEventListener("click", () => processJson(0, false));
-    document.getElementById("btnSort").addEventListener("click", () => processJson(2, true));
-
-    document.getElementById("btnSample").addEventListener("click", () => {
-      const sample = { service: "LocalCode-api", version: 2, active: true, roles: Array.of("admin", "auditor"), meta: { region: "ap-northeast-1", zeroLogs: true } };
-      inputEl.value = JSON.stringify(sample);
-      inCountEl.textContent = inputEl.value.length + " chars";
-      processJson(2, false);
-    });
-
-    document.getElementById("btnClear").addEventListener("click", () => {
-      inputEl.value = "";
-      outputEl.value = "";
-      inCountEl.textContent = "0 chars";
-      setStatus("Cleared. Ready for new input.", "");
-    });
-
-    document.getElementById("btnCopy").addEventListener("click", () => {
-      if (!outputEl.value) return;
-      navigator.clipboard.writeText(outputEl.value);
-      setStatus("Copied formatted JSON to clipboard.", "ok");
-    });
-
-    document.getElementById("btnDownload").addEventListener("click", () => {
-      if (!outputEl.value) return;
-      const blob = new Blob(Array.of(outputEl.value), { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "formatted.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+      document.getElementById("btnDownload").addEventListener("click", () => {
+        if (!outputEl.value) return;
+        const blob = new Blob([outputEl.value], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "formatted.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+    })();
   </script>
 </body>
 </html>

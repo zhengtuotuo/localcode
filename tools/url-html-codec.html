@@ -1,113 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="localcode">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline URL & HTML Entity Encoder / Decoder — LocalCode</title>
+  <title>Offline URL &amp; HTML Entity Encoder / Decoder — LocalCode.cc</title>
   <meta name="description" content="Encode and decode URL query components (encodeURIComponent / encodeURI) and HTML entities 100% locally in your browser." />
   <meta name="robots" content="index, follow" />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --border: #232f42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-    }
-    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
-    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .brand span { color: var(--accent); }
-    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-    h1 { font-size: 1.75rem; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
-    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
-    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
-    .pane { display: flex; flex-direction: column; gap: 6px; }
-    .pane-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    textarea {
-      width: 100%;
-      height: 270px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
-      resize: vertical;
-      outline: none;
-    }
-    textarea:focus { border-color: var(--accent); }
-    .status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
-    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
-    .promo-box { margin: 28px 0; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
-    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
-    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
-    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
-    .doc-box ul { margin-left: 20px; }
-    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
-  </style>
+  <link rel="canonical" href="https://localcode.cc/tools/url-html-codec.html" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/studio-base.css" />
+  <link rel="stylesheet" href="../css/tools.css" />
 </head>
 <body>
-  <header>
-    <div class="nav-wrap">
-      <a href="../index.html" class="brand">💻 <span>Local</span>Code</a>
-      <a href="../index.html" class="back-link">← All 12 Tools</a>
-    </div>
-  </header>
-  <main>
-    <div class="promo-box"></div>
-    <h1>URL & HTML Entity Encoder / Decoder</h1>
-    <p class="subtitle">Percent-encode query strings, full URLs, and escape or unescape HTML entities offline in your browser.</p>
-    <div class="toolbar">
-      <button class="btn btn-primary" id="btnUrlCompEnc">URL Component Encode →</button>
-      <button class="btn" id="btnUrlCompDec">← URL Decode</button>
-      <button class="btn" id="btnFullUrlEnc">Full URI Encode →</button>
-      <button class="btn" id="btnHtmlEnc">HTML Escape →</button>
-      <button class="btn" id="btnHtmlDec">← HTML Unescape</button>
-      <button class="btn" id="btnClear">Clear</button>
-    </div>
-    <div class="editor-grid">
-      <div class="pane">
-        <div class="pane-head">
-          <span>RAW TEXT / URL / HTML</span>
-          <button class="btn" id="btnCopyRaw" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
-        </div>
-        <textarea id="rawInput" placeholder="Enter URL, query parameter, or HTML snippet..."></textarea>
+  <div id="site-header"></div>
+  <script src="../js/site-header.js"></script>
+
+  <main class="lt-main">
+    <nav class="lt-breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>URL &amp; HTML Entity Codec</span>
+    </nav>
+
+    <section class="lt-hero">
+      <h1 class="lt-title">URL &amp; HTML Entity Encoder / Decoder</h1>
+      <p class="lt-subtitle">Percent-encode query strings, full URLs, and escape or unescape HTML entities offline in your browser.</p>
+    </section>
+
+    <section class="lt-card">
+      <div class="lt-codec-toolbar">
+        <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" id="btnUrlCompEnc">URL Component Encode →</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnUrlCompDec">← URL Decode</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnFullUrlEnc">Full URI Encode →</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnHtmlEnc">HTML Escape →</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnHtmlDec">← HTML Unescape</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm lt-text-danger" id="btnClear">Clear</button>
       </div>
-      <div class="pane">
-        <div class="pane-head">
-          <span>ENCODED / ESCAPED OUTPUT</span>
-          <button class="btn" id="btnCopyEnc" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+
+      <div class="lt-codec-grid">
+        <div class="lt-codec-pane">
+          <div class="lt-codec-pane-head">
+            <span>RAW TEXT / URL / HTML</span>
+            <button type="button" class="lt-btn lt-btn-secondary lt-codec-copy" id="btnCopyRaw">Copy</button>
+          </div>
+          <textarea id="rawInput" class="lt-textarea lt-codec-textarea" placeholder="Enter URL, query parameter, or HTML snippet..."></textarea>
         </div>
-        <textarea id="encInput" placeholder="Encoded URL or HTML entities appear here..."></textarea>
+
+        <div class="lt-codec-pane">
+          <div class="lt-codec-pane-head">
+            <span>ENCODED / ESCAPED OUTPUT</span>
+            <button type="button" class="lt-btn lt-btn-secondary lt-codec-copy" id="btnCopyEnc">Copy</button>
+          </div>
+          <textarea id="encInput" class="lt-textarea lt-codec-textarea" placeholder="Encoded URL or HTML entities appear here..."></textarea>
+        </div>
       </div>
-    </div>
-    <div class="status" id="statusBar">Ready. All URL percent-encoding and HTML entity escaping run locally.</div>
-    <section class="doc-box">
+
+      <div id="statusBar" class="lt-status is-info">Ready. All URL percent-encoding and HTML entity escaping run locally.</div>
+    </section>
+
+    <section class="lt-grid-3 lt-info-section">
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          100% Offline Execution
+        </h3>
+        <p>Query parameters, callback URLs, and HTML snippets stay in your browser with zero server uploads.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          Component vs. Full URI
+        </h3>
+        <p>Switch cleanly between <code>encodeURIComponent</code> for query values and <code>encodeURI</code> for full addresses.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          HTML Entity Codec
+        </h3>
+        <p>Escapes special markup characters and decodes named or numeric HTML entities locally.</p>
+      </div>
+    </section>
+
+    <section class="lt-card lt-guide">
       <h2>URL Encoding vs. HTML Entity Escaping</h2>
       <p>Web applications require distinct escaping layers depending on where user input is placed: query parameters require RFC 3986 percent-encoding, while DOM templates require HTML character entity escaping to prevent XSS.</p>
       <ul>
@@ -117,90 +100,94 @@
       </ul>
     </section>
   </main>
-  <footer>
-    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
-    <div style="margin-top:6px;">
-      <a href="../index.html">All 12 Tools</a>
-      <a href="../privacy.html">Privacy & Security Policy</a>
-      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
-    </div>
-  </footer>
+
+  <div id="site-footer"></div>
+  <script src="../js/site-footer.js"></script>
   <script>
-    const rawInput = document.getElementById("rawInput");
-    const encInput = document.getElementById("encInput");
-    const statusBar = document.getElementById("statusBar");
+    (function () {
+      const rawInput = document.getElementById("rawInput");
+      const encInput = document.getElementById("encInput");
+      const statusBar = document.getElementById("statusBar");
 
-    function setStatus(msg, type) {
-      statusBar.textContent = msg;
-      statusBar.className = "status" + (type ? " " + type : "");
-    }
-
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function unescapeHtml(str) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(str, "text/html");
-      return doc.documentElement.textContent || "";
-    }
-
-    document.getElementById("btnUrlCompEnc").addEventListener("click", () => {
-      if (!rawInput.value) return setStatus("Enter raw text on the left first.", "");
-      encInput.value = encodeURIComponent(rawInput.value);
-      setStatus("Encoded URL component via encodeURIComponent().", "ok");
-    });
-
-    document.getElementById("btnFullUrlEnc").addEventListener("click", () => {
-      if (!rawInput.value) return setStatus("Enter a full URL on the left first.", "");
-      encInput.value = encodeURI(rawInput.value);
-      setStatus("Encoded full URI via encodeURI() preserving delimiters.", "ok");
-    });
-
-    document.getElementById("btnUrlCompDec").addEventListener("click", () => {
-      if (!encInput.value) return setStatus("Enter percent-encoded text on the right first.", "");
-      try {
-        rawInput.value = decodeURIComponent(encInput.value.replace(/\+/g, " "));
-        setStatus("Decoded URL string locally.", "ok");
-      } catch (err) {
-        setStatus("Malformed percent-encoding sequence: " + err.message, "err");
+      function setStatus(msg, type) {
+        statusBar.textContent = msg;
+        statusBar.className = "lt-status";
+        if (type === "ok") {
+          statusBar.classList.add("is-success");
+        } else if (type === "err") {
+          statusBar.classList.add("is-error");
+        } else {
+          statusBar.classList.add("is-info");
+        }
       }
-    });
 
-    document.getElementById("btnHtmlEnc").addEventListener("click", () => {
-      if (!rawInput.value) return setStatus("Enter raw HTML or text on the left first.", "");
-      encInput.value = escapeHtml(rawInput.value);
-      setStatus("Escaped HTML special characters to safe entities.", "ok");
-    });
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-    document.getElementById("btnHtmlDec").addEventListener("click", () => {
-      if (!encInput.value) return setStatus("Enter HTML entities on the right first.", "");
-      rawInput.value = unescapeHtml(encInput.value);
-      setStatus("Decoded HTML entities back to plain text.", "ok");
-    });
+      function unescapeHtml(str) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(str, "text/html");
+        return doc.documentElement.textContent || "";
+      }
 
-    document.getElementById("btnClear").addEventListener("click", () => {
-      rawInput.value = "";
-      encInput.value = "";
-      setStatus("Cleared both panes.", "");
-    });
+      document.getElementById("btnUrlCompEnc").addEventListener("click", () => {
+        if (!rawInput.value) return setStatus("Enter raw text on the left first.", "");
+        encInput.value = encodeURIComponent(rawInput.value);
+        setStatus("Encoded URL component via encodeURIComponent().", "ok");
+      });
 
-    document.getElementById("btnCopyRaw").addEventListener("click", () => {
-      if (!rawInput.value) return;
-      navigator.clipboard.writeText(rawInput.value);
-      setStatus("Copied raw text to clipboard.", "ok");
-    });
+      document.getElementById("btnFullUrlEnc").addEventListener("click", () => {
+        if (!rawInput.value) return setStatus("Enter a full URL on the left first.", "");
+        encInput.value = encodeURI(rawInput.value);
+        setStatus("Encoded full URI via encodeURI() preserving delimiters.", "ok");
+      });
 
-    document.getElementById("btnCopyEnc").addEventListener("click", () => {
-      if (!encInput.value) return;
-      navigator.clipboard.writeText(encInput.value);
-      setStatus("Copied encoded output to clipboard.", "ok");
-    });
+      document.getElementById("btnUrlCompDec").addEventListener("click", () => {
+        if (!encInput.value) return setStatus("Enter percent-encoded text on the right first.", "");
+        try {
+          rawInput.value = decodeURIComponent(encInput.value.replace(/\+/g, " "));
+          setStatus("Decoded URL string locally.", "ok");
+        } catch (err) {
+          setStatus("Malformed percent-encoding sequence: " + err.message, "err");
+        }
+      });
+
+      document.getElementById("btnHtmlEnc").addEventListener("click", () => {
+        if (!rawInput.value) return setStatus("Enter raw HTML or text on the left first.", "");
+        encInput.value = escapeHtml(rawInput.value);
+        setStatus("Escaped HTML special characters to safe entities.", "ok");
+      });
+
+      document.getElementById("btnHtmlDec").addEventListener("click", () => {
+        if (!encInput.value) return setStatus("Enter HTML entities on the right first.", "");
+        rawInput.value = unescapeHtml(encInput.value);
+        setStatus("Decoded HTML entities back to plain text.", "ok");
+      });
+
+      document.getElementById("btnClear").addEventListener("click", () => {
+        rawInput.value = "";
+        encInput.value = "";
+        setStatus("Cleared both panes.", "");
+      });
+
+      document.getElementById("btnCopyRaw").addEventListener("click", () => {
+        if (!rawInput.value) return;
+        navigator.clipboard.writeText(rawInput.value);
+        setStatus("Copied raw text to clipboard.", "ok");
+      });
+
+      document.getElementById("btnCopyEnc").addEventListener("click", () => {
+        if (!encInput.value) return;
+        navigator.clipboard.writeText(encInput.value);
+        setStatus("Copied encoded output to clipboard.", "ok");
+      });
+    })();
   </script>
 </body>
 </html>

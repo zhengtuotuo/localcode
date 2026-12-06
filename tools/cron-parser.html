@@ -1,275 +1,273 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="localcode">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline Cron Expression Parser & Next Run Calculator — LocalCode</title>
+  <title>Offline Cron Expression Parser &amp; Next Run Calculator — LocalCode.cc</title>
   <meta name="description" content="Translate standard 5-field Unix and Linux Cron expressions into human-readable schedules and preview upcoming execution times offline." />
   <meta name="robots" content="index, follow" />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --border: #232f42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-    }
-    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
-    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .brand span { color: var(--accent); }
-    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-    h1 { font-size: 1.75rem; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
-    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
-    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
-    .cron-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .cron-input {
-      flex: 1;
-      min-width: 240px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.15rem;
-      letter-spacing: 0.08em;
-      outline: none;
-    }
-    .cron-input:focus { border-color: var(--accent); }
-    .field-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
-    @media (max-width: 720px) { .field-grid { grid-template-columns: repeat(2, 1fr); } }
-    .field-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .field-name { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .field-val { font-family: ui-monospace, monospace; font-size: 0.95rem; color: var(--accent); margin-top: 2px; word-break: break-all; }
-    .status { padding: 12px 16px; border-radius: 10px; font-size: 0.95rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); margin-bottom: 16px; }
-    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
-    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
-    .runs-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-    .runs-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; }
-    .runs-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: ui-monospace, monospace; font-size: 0.88rem; }
-    @media (max-width: 680px) { .runs-list { grid-template-columns: 1fr; } }
-    .runs-list li { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
-    .promo-box { margin: 28px 0; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
-    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
-    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
-    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
-    .doc-box ul { margin-left: 20px; }
-    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
-  </style>
+  <link rel="canonical" href="https://localcode.cc/tools/cron-parser.html" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/studio-base.css" />
+  <link rel="stylesheet" href="../css/tools.css" />
 </head>
 <body>
-  <header>
-    <div class="nav-wrap">
-      <a href="../index.html" class="brand">💻 <span>Local</span>Code</a>
-      <a href="../index.html" class="back-link">← All 12 Tools</a>
-    </div>
-  </header>
-  <main>
-    <div class="promo-box"></div>
-    <h1>Cron Expression Parser & Schedule Calculator</h1>
-    <p class="subtitle">Decode 5-field Linux, Kubernetes, and GitHub Actions Cron syntax and compute upcoming run timestamps offline.</p>
-    <div class="presets" style="gap:6px;">
-      <button class="btn" data-cron="* * * * *">everyMinute()</button>
-      <button class="btn" data-cron="*/2 * * * *">everyTwoMinutes()</button>
-      <button class="btn" data-cron="*/3 * * * *">everyThreeMinutes()</button>
-      <button class="btn" data-cron="*/4 * * * *">everyFourMinutes()</button>
-      <button class="btn" data-cron="*/5 * * * *">everyFiveMinutes()</button>
-      <button class="btn" data-cron="*/10 * * * *">everyTenMinutes()</button>
-      <button class="btn" data-cron="*/15 * * * *">everyFifteenMinutes()</button>
-      <button class="btn" data-cron="*/30 * * * *">everyThirtyMinutes()</button>
-      <button class="btn" data-cron="0 * * * *">hourly()</button>
-      <button class="btn" data-cron="17 * * * *">hourlyAt(17)</button>
-      <button class="btn" data-cron="0 1-23/2 * * *">everyOddHour()</button>
-      <button class="btn" data-cron="0 */2 * * *">everyTwoHours()</button>
-      <button class="btn" data-cron="0 */3 * * *">everyThreeHours()</button>
-      <button class="btn" data-cron="0 */4 * * *">everyFourHours()</button>
-      <button class="btn" data-cron="0 */6 * * *">everySixHours()</button>
-      <button class="btn" data-cron="0 0 * * *">daily()</button>
-      <button class="btn" data-cron="0 13 * * *">dailyAt('13:00')</button>
-      <button class="btn" data-cron="0 1,13 * * *">twiceDaily(1, 13)</button>
-      <button class="btn" data-cron="15 1,13 * * *">twiceDailyAt(1,13,15)</button>
-      <button class="btn" data-cron="0 9 * * 1-5">weekdays()</button>
-      <button class="btn" data-cron="0 9 * * 0,6">weekends()</button>
-      <button class="btn" data-cron="0 0 * * 0">weekly()</button>
-      <button class="btn" data-cron="0 8 * * 1">weeklyOn(1, '8:00')</button>
-      <button class="btn" data-cron="0 0 1 * *">monthly()</button>
-      <button class="btn" data-cron="0 15 4 * *">monthlyOn(4, '15:00')</button>
-      <button class="btn" data-cron="0 13 1,16 * *">twiceMonthly(1, 16)</button>
-      <button class="btn" data-cron="0 0 1 1,4,7,10 *">quarterly()</button>
-      <button class="btn" data-cron="0 14 4 1,4,7,10 *">quarterlyOn(4, '14:00')</button>
-      <button class="btn" data-cron="0 0 1 1 *">yearly()</button>
-      <button class="btn" data-cron="0 17 1 6 *">yearlyOn(6, 1, '17:00')</button>
-    </div>
-    <div class="cron-bar">
-      <input type="text" class="cron-input" id="cronInput" value="*/15 * * * *" placeholder="* * * * *" spellcheck="false" />
-      <button class="btn btn-primary" id="btnParse">Parse Schedule</button>
-      <button class="btn" id="btnCopy">Copy</button>
-    </div>
-    <div class="field-grid">
-      <div class="field-card"><div class="field-name">Minute (0-59)</div><div class="field-val" id="fMin">*/15</div></div>
-      <div class="field-card"><div class="field-name">Hour (0-23)</div><div class="field-val" id="fHour">*</div></div>
-      <div class="field-card"><div class="field-name">Day of Month (1-31)</div><div class="field-val" id="fDom">*</div></div>
-      <div class="field-card"><div class="field-name">Month (1-12)</div><div class="field-val" id="fMon">*</div></div>
-      <div class="field-card"><div class="field-name">Day of Week (0-6)</div><div class="field-val" id="fDow">*</div></div>
-    </div>
-    <div class="status ok" id="statusBar">Schedule parsed locally.</div>
-    <div class="runs-box">
-      <div class="runs-title">Next 8 Scheduled Executions (Local Browser Time)</div>
-      <ul class="runs-list" id="runsList"></ul>
-    </div>
-    <section class="doc-box">
+  <div id="site-header"></div>
+  <script src="../js/site-header.js"></script>
+
+  <main class="lt-main">
+    <nav class="lt-breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>Cron Expression Parser</span>
+    </nav>
+
+    <section class="lt-hero">
+      <h1 class="lt-title">Cron Expression Parser &amp; Schedule Calculator</h1>
+      <p class="lt-subtitle">Decode 5-field Linux, Kubernetes, and GitHub Actions Cron syntax and compute upcoming run timestamps offline.</p>
+    </section>
+
+    <section class="lt-card">
+      <div class="lt-cron-presets">
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="* * * * *">everyMinute()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/2 * * * *">everyTwoMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/3 * * * *">everyThreeMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/4 * * * *">everyFourMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/5 * * * *">everyFiveMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/10 * * * *">everyTenMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/15 * * * *">everyFifteenMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="*/30 * * * *">everyThirtyMinutes()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 * * * *">hourly()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="17 * * * *">hourlyAt(17)</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 1-23/2 * * *">everyOddHour()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 */2 * * *">everyTwoHours()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 */3 * * *">everyThreeHours()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 */4 * * *">everyFourHours()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 */6 * * *">everySixHours()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 0 * * *">daily()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 13 * * *">dailyAt('13:00')</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 1,13 * * *">twiceDaily(1, 13)</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="15 1,13 * * *">twiceDailyAt(1,13,15)</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 9 * * 1-5">weekdays()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 9 * * 0,6">weekends()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 0 * * 0">weekly()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 8 * * 1">weeklyOn(1, '8:00')</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 0 1 * *">monthly()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 15 4 * *">monthlyOn(4, '15:00')</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 13 1,16 * *">twiceMonthly(1, 16)</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 0 1 1,4,7,10 *">quarterly()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 14 4 1,4,7,10 *">quarterlyOn(4, '14:00')</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 0 1 1 *">yearly()</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" data-cron="0 17 1 6 *">yearlyOn(6, 1, '17:00')</button>
+      </div>
+
+      <div class="lt-cron-bar">
+        <input type="text" class="lt-input lt-cron-input" id="cronInput" value="*/15 * * * *" placeholder="* * * * *" spellcheck="false" />
+        <button type="button" class="lt-btn lt-btn-primary" id="btnParse">Parse Schedule</button>
+        <button type="button" class="lt-btn lt-btn-secondary" id="btnCopy">Copy</button>
+      </div>
+
+      <div class="lt-cron-fields">
+        <div class="lt-cron-field">
+          <div class="lt-cron-field-label">Minute (0-59)</div>
+          <div class="lt-cron-field-val" id="fMin">*/15</div>
+        </div>
+        <div class="lt-cron-field">
+          <div class="lt-cron-field-label">Hour (0-23)</div>
+          <div class="lt-cron-field-val" id="fHour">*</div>
+        </div>
+        <div class="lt-cron-field">
+          <div class="lt-cron-field-label">Day of Month (1-31)</div>
+          <div class="lt-cron-field-val" id="fDom">*</div>
+        </div>
+        <div class="lt-cron-field">
+          <div class="lt-cron-field-label">Month (1-12)</div>
+          <div class="lt-cron-field-val" id="fMon">*</div>
+        </div>
+        <div class="lt-cron-field">
+          <div class="lt-cron-field-label">Day of Week (0-6)</div>
+          <div class="lt-cron-field-val" id="fDow">*</div>
+        </div>
+      </div>
+
+      <div class="lt-status is-success" id="statusBar">Schedule parsed locally.</div>
+
+      <div class="lt-cron-runs">
+        <div class="lt-cron-runs-title">Next 8 Scheduled Executions (Local Browser Time)</div>
+        <ul class="lt-cron-runs-list" id="runsList"></ul>
+      </div>
+    </section>
+
+    <section class="lt-grid-3 lt-info-section">
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          100% Client-Side
+        </h3>
+        <p>Evaluates Cron expressions and upcoming timestamps locally in your browser without sending schedules to external servers.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          Next 8 Run Preview
+        </h3>
+        <p>Calculates the next 8 matching execution timestamps using your local browser clock with bound protection.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="9" x2="20" y2="9"></line>
+            <line x1="4" y1="15" x2="20" y2="15"></line>
+            <line x1="10" y1="3" x2="8" y2="21"></line>
+            <line x1="16" y1="3" x2="14" y2="21"></line>
+          </svg>
+          30 Common Presets
+        </h3>
+        <p>Includes ready-to-test presets from <code>everyMinute()</code> and <code>hourlyAt(17)</code> to <code>quarterly()</code> and <code>yearlyOn()</code>.</p>
+      </div>
+    </section>
+
+    <section class="lt-card lt-guide">
       <h2>Standard 5-Field Cron Syntax Reference</h2>
       <p>Standard Unix crontab, Kubernetes CronJobs, and GitHub Actions workflows define recurring schedules with five space-separated fields: <code>minute hour day-of-month month day-of-week</code>.</p>
       <ul>
         <li><strong>Wildcard (<code>*</code>):</strong> Matches every allowed value in that time unit.</li>
         <li><strong>Step Values (<code>*/15</code>):</strong> Executes at regular intervals (e.g., every 15 minutes).</li>
-        <li><strong>Ranges & Lists (<code>1-5</code>, <code>1,15</code>):</strong> Specifies continuous ranges or comma-separated exact numbers. Sunday is supported as both <code>0</code> and <code>7</code>.</li>
+        <li><strong>Ranges &amp; Lists (<code>1-5</code>, <code>1,15</code>):</strong> Specifies continuous ranges or comma-separated exact numbers. Sunday is supported as both <code>0</code> and <code>7</code>.</li>
       </ul>
     </section>
   </main>
-  <footer>
-    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
-    <div style="margin-top:6px;">
-      <a href="../index.html">All 12 Tools</a>
-      <a href="../privacy.html">Privacy & Security Policy</a>
-      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
-    </div>
-  </footer>
+
+  <div id="site-footer"></div>
+  <script src="../js/site-footer.js"></script>
   <script>
-    const cronInput = document.getElementById("cronInput");
-    const statusBar = document.getElementById("statusBar");
-    const runsList = document.getElementById("runsList");
-    const fMin = document.getElementById("fMin");
-    const fHour = document.getElementById("fHour");
-    const fDom = document.getElementById("fDom");
-    const fMon = document.getElementById("fMon");
-    const fDow = document.getElementById("fDow");
+    (function () {
+      const cronInput = document.getElementById("cronInput");
+      const statusBar = document.getElementById("statusBar");
+      const runsList = document.getElementById("runsList");
+      const fMin = document.getElementById("fMin");
+      const fHour = document.getElementById("fHour");
+      const fDom = document.getElementById("fDom");
+      const fMon = document.getElementById("fMon");
+      const fDow = document.getElementById("fDow");
 
-    function setStatus(msg, type) {
-      statusBar.textContent = msg;
-      statusBar.className = "status" + (type ? " " + type : "");
-    }
-
-    function parseField(expr, min, max, isDow) {
-      const set = new Set();
-      const parts = expr.split(",");
-      for (let i = 0; i < parts.length; i += 1) {
-        const token = parts.at(i).trim();
-        if (!token) throw new Error("Empty token in field");
-        const stepSplit = token.split("/");
-        if (stepSplit.length > 2) throw new Error("Invalid step syntax: " + token);
-        const step = stepSplit.length === 2 ? parseInt(stepSplit.at(1), 10) : 1;
-        if (!Number.isInteger(step) || step < 1) throw new Error("Invalid step: " + token);
-        const rangePart = stepSplit.at(0);
-        let start = min;
-        let end = max;
-        if (rangePart !== "*") {
-          const bounds = rangePart.split("-");
-          if (bounds.length > 2) throw new Error("Invalid range: " + token);
-          start = parseInt(bounds.at(0), 10);
-          end = bounds.length === 2 ? parseInt(bounds.at(1), 10) : start;
-          if (!Number.isInteger(start) || !Number.isInteger(end)) throw new Error("Non-numeric value: " + token);
-          if (isDow && start === 7) start = 0;
-          if (isDow && end === 7) end = 0;
-          if (start < min || end > max || start > end) throw new Error("Out of bounds: " + token);
-        }
-        for (let v = start; v <= end; v += step) {
-          set.add(isDow && v === 7 ? 0 : v);
+      function setStatus(msg, type) {
+        statusBar.textContent = msg;
+        statusBar.className = "lt-status";
+        if (type === "ok") {
+          statusBar.classList.add("is-success");
+        } else if (type === "err") {
+          statusBar.classList.add("is-error");
+        } else {
+          statusBar.classList.add("is-info");
         }
       }
-      return set;
-    }
 
-    function computeRuns() {
-      const raw = cronInput.value.trim().replace(/\s+/g, " ");
-      const parts = raw.split(" ");
-      if (parts.length !== 5) {
-        setStatus("Error: Expected exactly 5 space-separated fields (minute hour day month weekday).", "err");
-        runsList.innerHTML = "";
-        return;
-      }
-      fMin.textContent = parts.at(0);
-      fHour.textContent = parts.at(1);
-      fDom.textContent = parts.at(2);
-      fMon.textContent = parts.at(3);
-      fDow.textContent = parts.at(4);
-      try {
-        const mins = parseField(parts.at(0), 0, 59, false);
-        const hours = parseField(parts.at(1), 0, 23, false);
-        const doms = parseField(parts.at(2), 1, 31, false);
-        const mons = parseField(parts.at(3), 1, 12, false);
-        const dows = parseField(parts.at(4), 0, 6, true);
-        const domWild = parts.at(2) === "*";
-        const dowWild = parts.at(4) === "*";
-
-        const cursor = new Date();
-        cursor.setSeconds(0, 0);
-        cursor.setMinutes(cursor.getMinutes() + 1);
-
-        const found = Array.of();
-        let guard = 0;
-        while (found.length < 8 && guard < 525600) {
-          guard += 1;
-          const m = cursor.getMonth() + 1;
-          const d = cursor.getDate();
-          const w = cursor.getDay();
-          const h = cursor.getHours();
-          const min = cursor.getMinutes();
-
-          const dayMatch = (domWild && dowWild) ? true
-            : domWild ? dows.has(w)
-            : dowWild ? doms.has(d)
-            : (doms.has(d) || dows.has(w));
-
-          if (mons.has(m) && dayMatch && hours.has(h) && mins.has(min)) {
-            found.push(cursor.toLocaleString(undefined, { hour12: false, weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }));
+      function parseField(expr, min, max, isDow) {
+        const set = new Set();
+        const parts = expr.split(",");
+        for (let i = 0; i < parts.length; i += 1) {
+          const token = parts[i].trim();
+          if (!token) throw new Error("Empty token in field");
+          const stepSplit = token.split("/");
+          if (stepSplit.length > 2) throw new Error("Invalid step syntax: " + token);
+          const step = stepSplit.length === 2 ? parseInt(stepSplit[1], 10) : 1;
+          if (!Number.isInteger(step) || step < 1) throw new Error("Invalid step: " + token);
+          const rangePart = stepSplit[0];
+          let start = min;
+          let end = max;
+          if (rangePart !== "*") {
+            const bounds = rangePart.split("-");
+            if (bounds.length > 2) throw new Error("Invalid range: " + token);
+            start = parseInt(bounds[0], 10);
+            end = bounds.length === 2 ? parseInt(bounds[1], 10) : start;
+            if (!Number.isInteger(start) || !Number.isInteger(end)) throw new Error("Non-numeric value: " + token);
+            if (isDow && start === 7) start = 0;
+            if (isDow && end === 7) end = 0;
+            if (start < min || end > max || start > end) throw new Error("Out of bounds: " + token);
           }
-          cursor.setMinutes(cursor.getMinutes() + 1);
+          for (let v = start; v <= end; v += step) {
+            set.add(isDow && v === 7 ? 0 : v);
+          }
         }
-
-        runsList.innerHTML = found.map((t, idx) => "<li>#" + (idx + 1) + " &nbsp; " + t + "</li>").join("");
-        setStatus(found.length ? "Valid 5-field Cron expression. Showing next " + found.length + " runs." : "No matching run within the next 365 days.", found.length ? "ok" : "err");
-      } catch (err) {
-        setStatus("Syntax Error: " + err.message, "err");
-        runsList.innerHTML = "";
+        return set;
       }
-    }
 
-    document.getElementById("btnParse").addEventListener("click", computeRuns);
-    document.getElementById("btnCopy").addEventListener("click", () => {
-      navigator.clipboard.writeText(cronInput.value.trim());
-      setStatus("Copied Cron expression to clipboard.", "ok");
-    });
-    cronInput.addEventListener("input", computeRuns);
-    document.querySelectorAll(".presets .btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        cronInput.value = btn.getAttribute("data-cron");
-        computeRuns();
+      function computeRuns() {
+        const raw = cronInput.value.trim().replace(/\s+/g, " ");
+        const parts = raw.split(" ");
+        if (parts.length !== 5) {
+          setStatus("Error: Expected exactly 5 space-separated fields (minute hour day month weekday).", "err");
+          runsList.innerHTML = "";
+          return;
+        }
+        fMin.textContent = parts[0];
+        fHour.textContent = parts[1];
+        fDom.textContent = parts[2];
+        fMon.textContent = parts[3];
+        fDow.textContent = parts[4];
+        try {
+          const mins = parseField(parts[0], 0, 59, false);
+          const hours = parseField(parts[1], 0, 23, false);
+          const doms = parseField(parts[2], 1, 31, false);
+          const mons = parseField(parts[3], 1, 12, false);
+          const dows = parseField(parts[4], 0, 6, true);
+          const domWild = parts[2] === "*";
+          const dowWild = parts[4] === "*";
+
+          const cursor = new Date();
+          cursor.setSeconds(0, 0);
+          cursor.setMinutes(cursor.getMinutes() + 1);
+
+          const found = [];
+          let guard = 0;
+          while (found.length < 8 && guard < 525600) {
+            guard += 1;
+            const m = cursor.getMonth() + 1;
+            const d = cursor.getDate();
+            const w = cursor.getDay();
+            const h = cursor.getHours();
+            const min = cursor.getMinutes();
+
+            const dayMatch = (domWild && dowWild) ? true
+              : domWild ? dows.has(w)
+              : dowWild ? doms.has(d)
+              : (doms.has(d) || dows.has(w));
+
+            if (mons.has(m) && dayMatch && hours.has(h) && mins.has(min)) {
+              found.push(cursor.toLocaleString(undefined, { hour12: false, weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }));
+            }
+            cursor.setMinutes(cursor.getMinutes() + 1);
+          }
+
+          runsList.innerHTML = found.map((t, idx) => "<li>#" + (idx + 1) + " &nbsp; " + t + "</li>").join("");
+          setStatus(found.length ? "Valid 5-field Cron expression. Showing next " + found.length + " runs." : "No matching run within the next 365 days.", found.length ? "ok" : "err");
+        } catch (err) {
+          setStatus("Syntax Error: " + err.message, "err");
+          runsList.innerHTML = "";
+        }
+      }
+
+      document.getElementById("btnParse").addEventListener("click", computeRuns);
+      document.getElementById("btnCopy").addEventListener("click", () => {
+        navigator.clipboard.writeText(cronInput.value.trim());
+        setStatus("Copied Cron expression to clipboard.", "ok");
       });
-    });
+      cronInput.addEventListener("input", computeRuns);
+      document.querySelectorAll(".lt-cron-presets .lt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cronInput.value = btn.getAttribute("data-cron");
+          computeRuns();
+        });
+      });
 
-    computeRuns();
+      computeRuns();
+    })();
   </script>
 </body>
 </html>

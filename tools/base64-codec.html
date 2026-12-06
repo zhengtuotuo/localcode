@@ -1,218 +1,201 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="localcode">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline Base64 & UTF-8 Encoder / Decoder — LocalCode</title>
+  <title>Offline Base64 &amp; UTF-8 Encoder / Decoder — LocalCode.cc</title>
   <meta name="description" content="Encode and decode UTF-8 text, credentials, and URL-safe Base64 strings 100% locally in your browser with zero server uploads." />
   <meta name="robots" content="index, follow" />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --border: #232f42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-    }
-    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
-    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .brand span { color: var(--accent); }
-    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-    h1 { font-size: 1.75rem; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-    .btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
-    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
-    .opt-label { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer; margin-left: 6px; }
-    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
-    .pane { display: flex; flex-direction: column; gap: 6px; }
-    .pane-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    textarea {
-      width: 100%;
-      height: 280px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
-      resize: vertical;
-      outline: none;
-    }
-    textarea:focus { border-color: var(--accent); }
-    .status { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
-    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
-    .promo-box { margin: 28px 0; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
-    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
-    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
-    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
-    .doc-box ul { margin-left: 20px; }
-    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
-  </style>
+  <link rel="canonical" href="https://localcode.cc/tools/base64-codec.html" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/studio-base.css" />
+  <link rel="stylesheet" href="../css/tools.css" />
 </head>
 <body>
-  <header>
-    <div class="nav-wrap">
-      <a href="../index.html" class="brand">💻 <span>Local</span>Code</a>
-      <a href="../index.html" class="back-link">← All 12 Tools</a>
-    </div>
-  </header>
-  <main>
-    <div class="promo-box"></div>
-    <h1>Base64 & UTF-8 Encoder / Decoder</h1>
-    <p class="subtitle">Convert plain text, API credentials, and multi-byte UTF-8 characters to and from Base64 offline.</p>
-    <div class="toolbar">
-      <button class="btn btn-primary" id="btnEncode">Encode to Base64 →</button>
-      <button class="btn" id="btnDecode">← Decode from Base64</button>
-      <button class="btn" id="btnSwap">Swap Panes</button>
-      <button class="btn" id="btnClear">Clear</button>
-      <label class="opt-label"><input type="checkbox" id="urlSafeCb" /> URL-Safe Base64 (- and _)</label>
-    </div>
-    <div class="editor-grid">
-      <div class="pane">
-        <div class="pane-head">
-          <span>PLAIN TEXT (UTF-8)</span>
-          <button class="btn" id="btnCopyPlain" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+  <div id="site-header"></div>
+  <script src="../js/site-header.js"></script>
+
+  <main class="lt-main">
+    <nav class="lt-breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>Base64 &amp; UTF-8 Codec</span>
+    </nav>
+
+    <section class="lt-hero">
+      <h1 class="lt-title">Base64 &amp; UTF-8 Encoder / Decoder</h1>
+      <p class="lt-subtitle">Convert plain text, API credentials, and multi-byte UTF-8 characters to and from Base64 offline inside your browser.</p>
+    </section>
+
+    <section class="lt-card">
+      <div class="lt-codec-toolbar">
+        <div class="lt-codec-actions">
+          <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" id="btnEncode">Encode to Base64 →</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnDecode">← Decode from Base64</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnSwap">Swap Panes</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm lt-text-danger" id="btnClear">Clear</button>
         </div>
-        <textarea id="plainInput" placeholder="Enter plain text, JSON, or API key:secret..."></textarea>
+
+        <label class="lt-checkbox-row lt-codec-check">
+          <input type="checkbox" id="urlSafeCb" />
+          <span>URL-Safe Base64 (- and _)</span>
+        </label>
       </div>
-      <div class="pane">
-        <div class="pane-head">
-          <span>BASE64 STRING</span>
-          <button class="btn" id="btnCopyB64" style="padding:2px 8px;font-size:0.75rem;">Copy</button>
+
+      <div class="lt-codec-grid">
+        <div class="lt-codec-pane">
+          <div class="lt-codec-pane-head">
+            <span>PLAIN TEXT (UTF-8)</span>
+            <button type="button" class="lt-btn lt-btn-secondary lt-codec-copy" id="btnCopyPlain">Copy</button>
+          </div>
+          <textarea id="plainInput" class="lt-textarea lt-codec-textarea" placeholder="Enter plain text, JSON, or API key:secret..."></textarea>
         </div>
-        <textarea id="b64Input" placeholder="Paste Base64 encoded string here..."></textarea>
+
+        <div class="lt-codec-pane">
+          <div class="lt-codec-pane-head">
+            <span>BASE64 STRING</span>
+            <button type="button" class="lt-btn lt-btn-secondary lt-codec-copy" id="btnCopyB64">Copy</button>
+          </div>
+          <textarea id="b64Input" class="lt-textarea lt-codec-textarea" placeholder="Paste Base64 encoded string here..."></textarea>
+        </div>
       </div>
-    </div>
-    <div class="status" id="statusBar">Ready. Full Unicode / UTF-8 byte-stream encoding runs locally in your browser.</div>
-    <section class="doc-box">
-      <h2>About Offline Base64 & UTF-8 Encoding</h2>
+
+      <div id="statusBar" class="lt-status is-info">Ready. Full Unicode / UTF-8 byte-stream encoding runs locally in your browser.</div>
+    </section>
+
+    <section class="lt-grid-3 lt-info-section">
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Zero Server Logs
+        </h3>
+        <p>Credentials, JSON payloads, and tokens stay strictly in local browser memory with zero network uploads.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          Full UTF-8 &amp; Emoji
+        </h3>
+        <p>Uses <code>TextEncoder</code> and <code>TextDecoder</code> byte streams so Unicode text and emojis never throw errors.</p>
+      </div>
+      <div class="lt-feature">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          RFC 4648 URL-Safe
+        </h3>
+        <p>One checkbox switches between standard Base64 and URL-safe Base64 (<code>-</code> and <code>_</code>).</p>
+      </div>
+    </section>
+
+    <section class="lt-card lt-guide">
+      <h2>About Offline Base64 &amp; UTF-8 Encoding</h2>
       <p>Base64 is a binary-to-text encoding scheme commonly used for HTTP Basic Authentication headers, data URIs, and embedding payloads inside JSON or XML. Standard browser <code>btoa()</code> throws errors on non-Latin characters, whereas LocalCode encodes raw UTF-8 byte arrays cleanly without character corruption.</p>
       <ul>
-        <li><strong>Full Unicode & Emoji Support:</strong> Safely encodes Chinese, Japanese, accented characters, and emojis without throwing <code>InvalidCharacterError</code>.</li>
+        <li><strong>Full Unicode &amp; Emoji Support:</strong> Safely encodes Chinese, Japanese, accented characters, and emojis without throwing <code>InvalidCharacterError</code>.</li>
         <li><strong>URL-Safe Variant (RFC 4648 §5):</strong> Toggle URL-Safe mode to replace <code>+</code> and <code>/</code> with <code>-</code> and <code>_</code> for safe inclusion in query parameters and JWT segments.</li>
       </ul>
     </section>
   </main>
-  <footer>
-    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
-    <div style="margin-top:6px;">
-      <a href="../index.html">All 12 Tools</a>
-      <a href="../privacy.html">Privacy & Security Policy</a>
-      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
-    </div>
-  </footer>
+
+  <div id="site-footer"></div>
+  <script src="../js/site-footer.js"></script>
   <script>
-    const plainInput = document.getElementById("plainInput");
-    const b64Input = document.getElementById("b64Input");
-    const urlSafeCb = document.getElementById("urlSafeCb");
-    const statusBar = document.getElementById("statusBar");
+    (function () {
+      const plainInput = document.getElementById("plainInput");
+      const b64Input = document.getElementById("b64Input");
+      const urlSafeCb = document.getElementById("urlSafeCb");
+      const statusBar = document.getElementById("statusBar");
 
-    function setStatus(msg, type) {
-      statusBar.textContent = msg;
-      statusBar.className = "status" + (type ? " " + type : "");
-    }
-
-    function encodeUtf8Base64() {
-      const text = plainInput.value;
-      if (!text) {
-        b64Input.value = "";
-        setStatus("Enter plain text on the left first.", "");
-        return;
-      }
-      const bytes = new TextEncoder().encode(text);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i += 1) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      let encoded = btoa(binary);
-      if (urlSafeCb.checked) {
-        encoded = encoded.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      }
-      b64Input.value = encoded;
-      setStatus("Encoded " + bytes.length + " UTF-8 bytes to Base64 locally.", "ok");
-    }
-
-    function decodeUtf8Base64() {
-      let raw = b64Input.value.trim();
-      if (!raw) {
-        plainInput.value = "";
-        setStatus("Paste a Base64 string on the right first.", "");
-        return;
-      }
-      try {
-        let normalized = raw.replace(/-/g, "+").replace(/_/g, "/");
-        while (normalized.length % 4 !== 0) normalized += "=";
-        const binary = atob(normalized);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) {
-          bytes[i] = binary.charCodeAt(i);
+      function setStatus(msg, type) {
+        statusBar.textContent = msg;
+        statusBar.className = "lt-status";
+        if (type === "ok") {
+          statusBar.classList.add("is-success");
+        } else if (type === "err") {
+          statusBar.classList.add("is-error");
+        } else {
+          statusBar.classList.add("is-info");
         }
-        plainInput.value = new TextDecoder().decode(bytes);
-        setStatus("Decoded " + bytes.length + " bytes to UTF-8 text locally.", "ok");
-      } catch (e) {
-        setStatus("Decode Error: Invalid Base64 characters or padding.", "err");
       }
-    }
 
-    document.getElementById("btnEncode").addEventListener("click", encodeUtf8Base64);
-    document.getElementById("btnDecode").addEventListener("click", decodeUtf8Base64);
+      function encodeUtf8Base64() {
+        const text = plainInput.value;
+        if (!text) {
+          b64Input.value = "";
+          setStatus("Enter plain text on the left first.", "");
+          return;
+        }
+        const bytes = new TextEncoder().encode(text);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 1) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        let encoded = btoa(binary);
+        if (urlSafeCb.checked) {
+          encoded = encoded.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        }
+        b64Input.value = encoded;
+        setStatus("Encoded " + bytes.length + " UTF-8 bytes to Base64 locally.", "ok");
+      }
 
-    document.getElementById("btnSwap").addEventListener("click", () => {
-      const temp = plainInput.value;
-      plainInput.value = b64Input.value;
-      b64Input.value = temp;
-      setStatus("Swapped left and right panes.", "");
-    });
+      function decodeUtf8Base64() {
+        const raw = b64Input.value.trim();
+        if (!raw) {
+          plainInput.value = "";
+          setStatus("Paste a Base64 string on the right first.", "");
+          return;
+        }
+        try {
+          let normalized = raw.replace(/-/g, "+").replace(/_/g, "/");
+          while (normalized.length % 4 !== 0) normalized += "=";
+          const binary = atob(normalized);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          plainInput.value = new TextDecoder().decode(bytes);
+          setStatus("Decoded " + bytes.length + " bytes to UTF-8 text locally.", "ok");
+        } catch (e) {
+          setStatus("Decode Error: Invalid Base64 characters or padding.", "err");
+        }
+      }
 
-    document.getElementById("btnClear").addEventListener("click", () => {
-      plainInput.value = "";
-      b64Input.value = "";
-      setStatus("Cleared.", "");
-    });
+      document.getElementById("btnEncode").addEventListener("click", encodeUtf8Base64);
+      document.getElementById("btnDecode").addEventListener("click", decodeUtf8Base64);
 
-    document.getElementById("btnCopyPlain").addEventListener("click", () => {
-      if (!plainInput.value) return;
-      navigator.clipboard.writeText(plainInput.value);
-      setStatus("Copied plain text to clipboard.", "ok");
-    });
+      document.getElementById("btnSwap").addEventListener("click", () => {
+        const temp = plainInput.value;
+        plainInput.value = b64Input.value;
+        b64Input.value = temp;
+        setStatus("Swapped left and right panes.", "");
+      });
 
-    document.getElementById("btnCopyB64").addEventListener("click", () => {
-      if (!b64Input.value) return;
-      navigator.clipboard.writeText(b64Input.value);
-      setStatus("Copied Base64 string to clipboard.", "ok");
-    });
+      document.getElementById("btnClear").addEventListener("click", () => {
+        plainInput.value = "";
+        b64Input.value = "";
+        setStatus("Cleared.", "");
+      });
+
+      document.getElementById("btnCopyPlain").addEventListener("click", () => {
+        if (!plainInput.value) return;
+        navigator.clipboard.writeText(plainInput.value);
+        setStatus("Copied plain text to clipboard.", "ok");
+      });
+
+      document.getElementById("btnCopyB64").addEventListener("click", () => {
+        if (!b64Input.value) return;
+        navigator.clipboard.writeText(b64Input.value);
+        setStatus("Copied Base64 string to clipboard.", "ok");
+      });
+    })();
   </script>
 </body>
 </html>

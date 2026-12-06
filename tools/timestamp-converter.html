@@ -1,120 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="localdoc">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline Unix Timestamp & ISO-8601 Date Converter — LocalCode</title>
+  <title>Offline Unix Timestamp &amp; ISO-8601 Date Converter — LocalCode.cc</title>
   <meta name="description" content="Convert Unix epoch timestamps (seconds, milliseconds, microseconds) to UTC, Local, and ISO-8601 strings and back 100% offline in your browser." />
   <meta name="robots" content="index, follow" />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --border: #232f42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-    }
-    header { border-bottom: 1px solid var(--border); background: rgba(11, 15, 23, 0.9); position: sticky; top: 0; z-index: 20; }
-    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.2rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .brand span { color: var(--accent); }
-    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-    .promo-box { margin: 0 0 24px; min-height: 90px; border: 1px dashed var(--border); border-radius: 10px; }
-    h1 { font-size: 1.75rem; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
-    .live-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    .live-num { font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .card-title { font-size: 1.05rem; font-weight: 700; }
-    input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: ui-monospace, monospace; font-size: 0.92rem; outline: none; }
-    input[type="text"]:focus { border-color: var(--accent); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #0b0f17; border-color: var(--accent); }
-    .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0b0f17; }
-    .kv-list { display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; }
-    .kv { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-    .kv span:first-child { color: var(--muted); font-weight: 600; }
-    .kv code { font-family: ui-monospace, monospace; color: var(--text); word-break: break-all; }
-    .status { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-    .status.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
-    .status.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
-    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; }
-    .doc-box h2 { font-size: 1.15rem; margin-bottom: 10px; }
-    .doc-box p, .doc-box li { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
-    .doc-box ul { margin-left: 20px; }
-    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-    footer a { color: var(--muted); text-decoration: none; margin: 0 10px; }
-  </style>
+  <link rel="canonical" href="https://localcode.cc/tools/timestamp-converter.html" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/studio-base.css" />
+  <link rel="stylesheet" href="../css/tools.css" />
 </head>
 <body>
-  <header>
-    <div class="nav-wrap">
-      <a href="../index.html" class="brand">💻 <span>Local</span>Code</a>
-      <a href="../index.html" class="back-link">← All 12 Tools</a>
-    </div>
-  </header>
-  <main>
-    <div class="promo-box"></div>
-    <h1>Unix Timestamp & ISO-8601 Date Converter</h1>
-    <p class="subtitle">Convert epoch timestamps (seconds, milliseconds, microseconds) and ISO-8601 / RFC 2822 dates offline.</p>
-    <div class="live-bar">
-      <div><span style="color:var(--muted);font-size:0.85rem;">CURRENT UNIX EPOCH (SECONDS): </span><span class="live-num" id="liveSec">—</span></div>
-      <div class="row">
-        <button class="btn" id="btnCopyNow">Copy Epoch</button>
-        <button class="btn" id="btnUseNow">Use Current Time</button>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="card">
-        <div class="card-title">Epoch Timestamp → Human Date</div>
-        <input type="text" id="epochInput" placeholder="e.g. 1764404340 or 1764404340000" />
-        <div class="row">
-          <button class="btn btn-primary" id="btnToDate">Convert Timestamp</button>
-          <button class="btn" id="btnSampleEpoch">Sample</button>
+  <div id="site-header"></div>
+  <script src="../js/site-header.js"></script>
+
+  <main class="lt-main">
+    <nav class="lt-breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>Unix Timestamp &amp; ISO-8601 Date Converter</span>
+    </nav>
+
+    <section class="lt-hero">
+      <h1 class="lt-title">Unix Timestamp &amp; ISO-8601 Date Converter</h1>
+      <p class="lt-subtitle">Convert epoch timestamps (seconds, milliseconds, microseconds) and ISO-8601 / RFC 2822 dates offline.</p>
+    </section>
+
+    <section class="lt-card">
+      <div class="lt-ts-live">
+        <div>
+          <span class="lt-ts-live-label">CURRENT UNIX EPOCH (SECONDS):</span>
+          <span class="lt-ts-live-num" id="liveSec">—</span>
         </div>
-        <div class="kv-list">
-          <div class="kv"><span>Detected Unit</span><code id="dUnit">—</code></div>
-          <div class="kv"><span>ISO-8601 (UTC)</span><code id="dIso">—</code></div>
-          <div class="kv"><span>Local Timezone</span><code id="dLocal">—</code></div>
-          <div class="kv"><span>Relative</span><code id="dRel">—</code></div>
+        <div class="lt-ts-actions">
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnCopyNow">Copy Epoch</button>
+          <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" id="btnUseNow">Use Current Time</button>
         </div>
       </div>
-      <div class="card">
-        <div class="card-title">Date String → Unix Timestamp</div>
-        <input type="text" id="dateInput" placeholder="e.g. 2026-11-29T08:19:00Z or 2026-11-29 17:19:00" />
-        <div class="row">
-          <button class="btn btn-primary" id="btnToEpoch">Convert Date</button>
-          <button class="btn" id="btnSampleDate">Sample</button>
+
+      <div class="lt-ts-grid">
+        <div class="lt-ts-panel">
+          <div class="lt-ts-panel-head">
+            <span class="lt-ts-panel-title">Epoch Timestamp → Human Date</span>
+            <div class="lt-ts-actions">
+              <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" id="btnToDate">Convert Timestamp</button>
+              <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnSampleEpoch">Sample</button>
+            </div>
+          </div>
+          <input type="text" id="epochInput" class="lt-ts-input" placeholder="e.g. 1764404340 or 1764404340000" />
+          <div class="lt-ts-kv-list">
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">Detected Unit</span><code class="lt-ts-kv-val" id="dUnit">—</code></div>
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">ISO-8601 (UTC)</span><code class="lt-ts-kv-val" id="dIso">—</code></div>
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">Local Timezone</span><code class="lt-ts-kv-val" id="dLocal">—</code></div>
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">Relative</span><code class="lt-ts-kv-val" id="dRel">—</code></div>
+          </div>
         </div>
-        <div class="kv-list">
-          <div class="kv"><span>Seconds (10-digit)</span><code id="eSec">—</code></div>
-          <div class="kv"><span>Milliseconds (13-digit)</span><code id="eMs">—</code></div>
-          <div class="kv"><span>Microseconds (16-digit)</span><code id="eUs">—</code></div>
-          <div class="kv"><span>UTC String</span><code id="eUtc">—</code></div>
+
+        <div class="lt-ts-panel">
+          <div class="lt-ts-panel-head">
+            <span class="lt-ts-panel-title">Date String → Unix Timestamp</span>
+            <div class="lt-ts-actions">
+              <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" id="btnToEpoch">Convert Date</button>
+              <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" id="btnSampleDate">Sample</button>
+            </div>
+          </div>
+          <input type="text" id="dateInput" class="lt-ts-input" placeholder="e.g. 2026-11-29T08:19:00Z or 2026-11-29 17:19:00" />
+          <div class="lt-ts-kv-list">
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">Seconds (10-digit)</span><code class="lt-ts-kv-val" id="eSec">—</code></div>
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">Milliseconds (13-digit)</span><code class="lt-ts-kv-val" id="eMs">—</code></div>
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">Microseconds (16-digit)</span><code class="lt-ts-kv-val" id="eUs">—</code></div>
+            <div class="lt-ts-kv"><span class="lt-ts-kv-key">UTC String</span><code class="lt-ts-kv-val" id="eUtc">—</code></div>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="status" id="statusBar">Ready. Precision unit auto-detection handles 10-digit seconds, 13-digit ms, and 16-digit µs.</div>
-    <section class="doc-box">
+
+      <div id="statusBar" class="lt-status is-info" style="margin-top:16px;">Ready. Precision unit auto-detection handles 10-digit seconds, 13-digit ms, and 16-digit µs.</div>
+    </section>
+
+    <section class="lt-card lt-guide">
       <h2>Understanding Unix Epoch Precision</h2>
       <p>Unix time counts elapsed time since <code>1970-01-01T00:00:00Z</code> (excluding leap seconds). Different languages and databases emit timestamps at varying granularities:</p>
       <ul>
@@ -124,14 +88,9 @@
       </ul>
     </section>
   </main>
-  <footer>
-    <div>© 2026 LocalCode Studio. 100% Client-Side • Zero Server Logs.</div>
-    <div style="margin-top:6px;">
-      <a href="../index.html">All 12 Tools</a>
-      <a href="../privacy.html">Privacy & Security Policy</a>
-      <a href="mailto:support@localcode.cc">support@localcode.cc</a>
-    </div>
-  </footer>
+
+  <div id="site-footer"></div>
+  <script src="../js/site-footer.js"></script>
   <script>
     const liveSec = document.getElementById("liveSec");
     const epochInput = document.getElementById("epochInput");
@@ -150,7 +109,14 @@
 
     function setStatus(msg, type) {
       statusBar.textContent = msg;
-      statusBar.className = "status" + (type ? " " + type : "");
+      statusBar.className = "lt-status";
+      if (type === "ok") {
+        statusBar.classList.add("is-success");
+      } else if (type === "err") {
+        statusBar.classList.add("is-error");
+      } else {
+        statusBar.classList.add("is-info");
+      }
     }
 
     function tickClock() {

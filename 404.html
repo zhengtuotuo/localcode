@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-site="localgame">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Page Not Found | LocalGame</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/studio-base.css">
+<style>
+  .nf-wrap {
+    max-width: 560px;
+    margin: 48px auto;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .nf-code {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--accent, #38bdf8);
+    margin-bottom: 8px;
+  }
+  .nf-title {
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+  }
+  .nf-desc {
+    color: var(--muted, #94a3b8);
+    margin-bottom: 24px;
+  }
+  .nf-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="lt-main">
+  <section class="lt-card nf-wrap" aria-label="Page not found">
+    <div class="nf-code">404</div>
+    <h1 class="nf-title">Page Not Found</h1>
+    <p class="nf-desc">This page may have been moved or removed. Head back to the home page to browse all games.</p>
+    <div class="nf-actions">
+      <a href="/" class="lt-btn lt-btn-primary" id="homeLink">Back to Home</a>
+      <button type="button" class="lt-btn lt-btn-secondary" id="backBtn">Go Back</button>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="/js/site-header.js"></script>
+<script src="/js/site-footer.js"></script>
+<script>
+(function () {
+  // 如果是在本地直接双击打开 file:///.../404.html 测试，/ 会跳到盘符根目录，这里做个兼容
+  var homeLink = document.getElementById('homeLink');
+  if (location.protocol === 'file:') {
+    homeLink.setAttribute('href', './index.html');
+  }
+
+  document.getElementById('backBtn').addEventListener('click', function () {
+    if (history.length > 1) {
+      history.back();
+    } else {
+      location.href = homeLink.getAttribute('href');
+    }
+  });
+})();
+</script>
+</body>
+</html>
