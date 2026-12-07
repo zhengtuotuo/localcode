@@ -9,6 +9,7 @@
       toolsLabel: "All Tools",
       toolsUrl: "./index.html",
       privacyUrl: "./privacy.html",
+      aboutUrl: "./about.html",
       email: "support@localdoc.cc",
       suggestLabel: "Suggest a Tool",
       techNote: "HTML5 Canvas & WebAssembly"
@@ -20,6 +21,7 @@
       toolsLabel: "All Tools",
       toolsUrl: "./index.html",
       privacyUrl: "./privacy.html",
+      aboutUrl: "./about.html",
       email: "support@localpix.cc",
       suggestLabel: "Suggest a Tool",
       techNote: "HTML5 Canvas & WebAssembly"
@@ -31,6 +33,7 @@
       toolsLabel: "All Tools",
       toolsUrl: "./index.html",
       privacyUrl: "./privacy.html",
+      aboutUrl: "./about.html",
       email: "support@localcode.cc",
       suggestLabel: "Suggest a Tool",
       techNote: "HTML5 Canvas & WebAssembly"
@@ -42,6 +45,7 @@
       toolsLabel: "All Games",
       toolsUrl: "./index.html",
       privacyUrl: "./privacy.html",
+      aboutUrl: "./about.html",
       email: "support@localgame.cc",
       suggestLabel: "Suggest a Game",
       techNote: "HTML5 Canvas & Web Audio"
@@ -84,6 +88,8 @@
         '<a class="lt-footer-link" href="' + currentSite.toolsUrl + '">' + currentSite.toolsLabel + '</a>' +
         '<span class="lt-footer-dot">·</span>' +
         '<a class="lt-footer-link" href="' + currentSite.privacyUrl + '">Privacy Policy</a>' +
+        '<span class="lt-footer-dot">·</span>' +
+        '<a class="lt-footer-link" href="' + currentSite.aboutUrl + '">About &amp; Terms</a>' +
         '<span class="lt-footer-dot">·</span>' +
         '<a class="lt-footer-email" href="mailto:' + currentSite.email + '">' + currentSite.suggestLabel + ' (' + currentSite.email + ')</a>' +
       '</div>' +
