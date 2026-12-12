@@ -36,6 +36,7 @@
         <div class="lt-pill">⏳ Sealed Capsule Detected</div>
         <h2 id="lbl-hint" style="font-size:22px;margin:8px 0 18px;"></h2>
         <div id="lbl-timer" class="lt-mono" style="font-size:clamp(24px,5vw,38px);font-weight:800;color:var(--accent);background:var(--bg-input);border:1px solid var(--border-strong);padding:20px;border-radius:var(--radius-md);margin-bottom:18px;">00d 00h 00m 00s</div>
+        <p id="lbl-local-time" style="font-size:13px;color:var(--text-secondary);margin:-10px 0 18px;"></p>
         <div id="box-unlock" style="display:none;max-width:400px;margin:0 auto;">
           <input id="inp-open-pass" class="lt-input" type="password" placeholder="Enter password to decrypt" style="margin-bottom:12px;text-align:center;">
           <button id="btn-open" class="lt-btn lt-btn-primary" style="width:100%;">🔓 Decrypt Capsule</button>
@@ -91,6 +92,9 @@
 
       <p style="margin-bottom:4px;"><strong style="color:var(--text-primary);">Can I disconnect my internet before sealing or opening a capsule?</strong></p>
       <p>Yes. Once the page loads, turn off your Wi-Fi—both AES encryption and decryption run strictly inside your browser's local Web Crypto engine.</p>
+      <p style="margin-bottom:4px;"><strong style="color:var(--text-primary);">How do time zones work when sharing across countries?</strong></p>
+      <p>Your chosen date and time are automatically converted into a universal UTC timestamp inside the link. Recipients anywhere in the world will see the exact countdown in their own local time zone and unlock the capsule at the exact same moment.</p>
+
     </section>
   </main>
 
@@ -132,6 +136,7 @@
         $('view-create').style.display = 'none';
         $('view-open').style.display = 'block';
         $('lbl-hint').textContent = data.h || 'A secret message is sealed inside...';
+        $('lbl-local-time').textContent = 'Unlocks at: ' + new Date(data.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
         if (!data.p) $('inp-open-pass').style.display = 'none';
 
         const timer = setInterval(() => {
